@@ -17,6 +17,8 @@ A competitor's own rally calendar. It opens straight onto their season, with the
 
 After that, every push to `main` that touches `Calendar/` deploys automatically.
 
+Status (6 Dec 2026): steps 1 and 2 are done. The Vercel project is `rallygo-calendar` (team carls-projects). The CNAME target Vercel gave for step 3 is `e5cbec45e24bcd66.vercel-dns-017.com`. The `rally-logistics` project now has an Ignored Build Step (`git diff --quiet HEAD^ HEAD -- .`), so it only builds when `RallyLogistics/` changes.
+
 ## Local dev
 ```
 cd Calendar
