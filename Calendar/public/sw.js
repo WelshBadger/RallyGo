@@ -31,6 +31,7 @@ self.addEventListener('fetch', (event) => {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return
   if (url.origin !== self.location.origin) return
   if (url.pathname.startsWith('/_vercel/')) return
+  if (url.pathname.startsWith('/api/')) return
 
   if (req.mode === 'navigate') {
     event.respondWith(
