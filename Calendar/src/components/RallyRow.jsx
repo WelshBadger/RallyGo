@@ -1,0 +1,41 @@
+import { countdownLabel, formatRange } from '../lib/dates'
+import { surfaceDot } from '../lib/surface'
+import { ArrowUpRight } from './Icons'
+
+export default function RallyRow({ rally, past = false }) {
+  const countdown = !past && rally.date ? countdownLabel(rally.date, rally.end_date) : null
+  return (
+    <div className={`bg-white rounded-2xl border border-stone-200 p-4 ${rally.cancelled ? 'opacity-50' : ''}`}>
+      <div className="flex items-start gap-3">
+        <span className={`mt-1.5 w-2.5 h-2.5 rounded-full flex-shrink-0 ${surfaceDot(rally.surface)}`} />
+        <div className="flex-1 min-w-0">
+          <div className="flex items-start justify-between gap-2">
+            <h3 className={`font-bold text-[16px] leading-snug ${rally.cancelled ? 'line-through' : ''}`}>{rally.name}</h3>
+            {rally.cancelled
+              ? <span className="text-[11px] font-bold text-red-600 bg-red-50 rounded-full px-2 py-0.5 flex-shrink-0">Cancelled</span>
+              : countdown && <span className="text-[11px] font-bold text-orange-dark bg-orange/15 rounded-full px-2 py-0.5 flex-shrink-0">{countdown}</span>}
+          </div>
+          <p className="text-sm text-stone-500 mt-0.5">
+            {formatRange(rally.date, rally.end_date)}
+            {rally.location && <> · {rally.location}</>}
+          </p>
+          <div className="flex flex-wrap gap-1.5 mt-2">
+            {rally.carNumber && <Tag>Car {rally.carNumber}</Tag>}
+            {rally.isCustom && <Tag>Added by you</Tag>}
+            {rally.shared && <Tag>Shared with you{rally.role ? ` · ${rally.role}` : ''}</Tag>}
+            {(rally.series || []).filter(Boolean).map(s => <Tag key={s}>{s}</Tag>)}
+          </div>
+          <div className="flex flex-wrap gap-2 mt-3">
+            {rally.packUrl && <a href={rally.packUrl} className="pill-btn !py-2 !px-3.5 !text-sm bg-carbon text-orange">Pack <ArrowUpRight width="14" height="14" /></a>}
+            {rally.infoUrl && <a href={rally.infoUrl} className="pill-btn !py-2 !px-3.5 !text-sm bg-stone-100 text-carbon">Rally info <ArrowUpRight width="14" height="14" /></a>}
+            {past && rally.resultsUrl && <a href={rally.resultsUrl} className="pill-btn !py-2 !px-3.5 !text-sm bg-stone-100 text-carbon">Results <ArrowUpRight width="14" height="14" /></a>}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Tag({ children }) {
+  return <span className="text-[11px] font-semibold text-stone-600 bg-stone-100 rounded-full px-2 py-0.5">{children}</span>
+}
