@@ -19,6 +19,12 @@ After that, every push to `main` that touches `Calendar/` deploys automatically.
 
 Status (6 Dec 2026): steps 1 and 2 are done. The Vercel project is `rallygo-calendar` (team carls-projects). The CNAME target Vercel gave for step 3 is `e5cbec45e24bcd66.vercel-dns-017.com`. The `rally-logistics` project now has an Ignored Build Step (`git diff --quiet HEAD^ HEAD -- .`), so it only builds when `RallyLogistics/` changes.
 
+## Share link and calendar subscription
+- `/share` (signed in): a share link `/s/<token>` (read-only season page) plus Add to Apple Calendar (`webcal://…/api/ics?t=<token>`) and Add to Google Calendar.
+- `api/ics.js` is a Vercel function that returns the season as an iCalendar feed.
+- Both read through the `shared_calendar(token)` database function; table `calendar_shares` holds one token per user. "Reset links" deletes the token, which kills old links and subscriptions.
+- Database setup: run `supabase/calendar_shares.sql` once in the Supabase SQL editor before deploying.
+
 ## Local dev
 ```
 cd Calendar

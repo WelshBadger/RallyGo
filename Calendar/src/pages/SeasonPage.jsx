@@ -37,7 +37,10 @@ export default function SeasonPage() {
       <header className="hero">
         <div className="flex items-center justify-between mb-5">
           <span className="display text-2xl">My rallies</span>
-          <button onClick={signOut} className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Sign out</button>
+          <div className="flex gap-2">
+            <Link to="/share" className="text-sm font-bold bg-carbon text-orange rounded-full px-3 py-1.5">Share</Link>
+            <button onClick={signOut} className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Sign out</button>
+          </div>
         </div>
         {loading ? <div className="h-40 rounded-2xl bg-carbon/10 animate-pulse" /> : <NextRallyCard rally={next} />}
       </header>
