@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { LOGISTICS_URL } from '../lib/config'
+import { LOGISTICS_URL, CALENDAR_URL } from '../lib/config'
 import NewsPushToggle from '../components/NewsPushToggle'
 
 const Arrow = () => (
@@ -34,6 +34,11 @@ export default function CompetitorPage() {
       </div>
 
       <div className="row-stack">
+        <a href={CALENDAR_URL} className="row-slab">
+          <p className="display">My calendar</p>
+          <p>Every rally you're doing this season, with the next one up front. Add from the calendar or your own.</p>
+          <span className="slab-go"><Arrow /></span>
+        </a>
         <Link to="/calendar" className="row-slab">
           <p className="display">Rally info</p>
           <p>The rally calendar and official event information. Open a rally with the code from its organisers.</p>
