@@ -1,8 +1,9 @@
 import { normSurface } from './surface'
+import { todayISO } from './dates'
 
 // Season filters. Each key holds the values picked; empty means "any".
 // "none" stands for rallies where that field hasn't been set yet.
-export const EMPTY_FILTERS = { surface: [], championship: [], driver: [], status: [] }
+export const EMPTY_FILTERS = { year: [], surface: [], championship: [], driver: [], status: [] }
 const KEY = 'seasonFilters:v1'
 
 export function loadFilters() {
@@ -15,6 +16,7 @@ export function saveFilters(f) {
 export const activeCount = (f) => Object.values(f).reduce((n, v) => n + v.length, 0)
 
 const fieldValues = {
+  year: (r) => [r.date ? r.date.slice(0, 4) : 'none'],
   surface: (r) => [normSurface(r.surface) || 'none'],
   championship: (r) => (r.championships.length ? r.championships.map(champKey) : ['none']),
   driver: (r) => [r.driver || 'none'],
@@ -43,6 +45,20 @@ export function filterOptions(rallies) {
 
 // Championship name from an import, without the season year
 export const cleanChampionship = (s) => (s || '').replace(/\s*\b(19|20)\d{2}(\/\d{2,4})?\b\s*/g, ' ').replace(/\s+/g, ' ').trim() || null
+
+// Upcoming / Past / All. Rallies with no date yet count as upcoming.
+export const WHEN = { upcoming: 'Upcoming', past: 'Past', all: 'All' }
+const WHEN_KEY = 'seasonWhen:v1'
+export function loadWhen() {
+  try { const w = localStorage.getItem(WHEN_KEY); return WHEN[w] ? w : 'upcoming' } catch { return 'upcoming' }
+}
+export function saveWhen(w) { try { localStorage.setItem(WHEN_KEY, w) } catch {} }
+export const isPast = (r, today = todayISO()) => !!r.date && (r.end_date || r.date) < today
+export function inWhen(rallies, when) {
+  if (when === 'all') return rallies
+  const today = todayISO()
+  return rallies.filter(r => isPast(r, today) === (when === 'past'))
+}
 
 export const STATUS = {
   interested: 'Interested',
