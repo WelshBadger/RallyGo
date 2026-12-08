@@ -4,6 +4,7 @@ import { SURFACE, SURFACE_OPTIONS, surfaceDot } from '../lib/surface'
 import { EMPTY_FILTERS, STATUS, activeCount, filterOptions } from '../lib/filters'
 
 const SECTIONS = [
+  { key: 'year', title: 'Year', none: 'Date to be confirmed' },
   { key: 'surface', title: 'Surface', none: 'Surface not set' },
   { key: 'championship', title: 'Championship', none: 'No championship' },
   { key: 'driver', title: 'Driver', none: 'No driver set' },
@@ -22,6 +23,7 @@ function optionLabel(key, o, none) {
 export default function FilterBar({ rallies, filters, onChange, shown, total }) {
   const [open, setOpen] = useState(false)
   const options = filterOptions(rallies)
+  options.year.sort((a, b) => (a.value === 'none') - (b.value === 'none') || a.value.localeCompare(b.value))
   // Surfaces: always offer the main ones, even before any rally uses them
   const surfaceOpts = [
     ...SURFACE_OPTIONS.map(v => options.surface.find(o => o.value === v) || { value: v, count: 0 }),
@@ -54,7 +56,7 @@ export default function FilterBar({ rallies, filters, onChange, shown, total }) 
             {p.label} <span aria-hidden="true" className="text-base leading-none">×</span>
           </button>
         ))}
-        {!n && SECTIONS.map(s => (
+        {!n && SECTIONS.filter(s => s.key !== 'year').map(s => (
           <button key={s.key} type="button" onClick={() => setOpen(true)}
             className="flex-shrink-0 rounded-full px-3.5 py-2 text-sm font-semibold bg-white border border-stone-200 text-stone-500">
             {s.title}
@@ -84,7 +86,7 @@ export default function FilterBar({ rallies, filters, onChange, shown, total }) 
             return (
               <section key={s.key}>
                 <h3 className="label">{s.title}</h3>
-                {opts.length === 0 || (opts.length === 1 && opts[0].value === 'none') ? (
+                {s.key !== 'year' && (opts.length === 0 || (opts.length === 1 && opts[0].value === 'none')) ? (
                   <p className="text-sm text-stone-500">
                     {s.key === 'championship' && 'Import a championship calendar, or tap Edit on a rally to add one.'}
                     {s.key === 'driver' && 'Tap Edit on a rally to set who is driving.'}
