@@ -53,7 +53,7 @@ Return ONLY a JSON object, no other text, in this shape:
       "date": "YYYY-MM-DD start date, or null if not given / TBC",
       "end_date": "YYYY-MM-DD last day if multi-day, else null",
       "location": "venue, forest, town or county as printed, or null",
-      "surface": "gravel | tarmac | mixed | road_rally | snow, or null if not stated",
+      "surface": "gravel | tarmac | mixed | road_rally | snow: as stated, or inferred when the championship or venue makes it clear (a gravel or forest championship, or a forest venue, is gravel; a tarmac championship, airfield or circuit is tarmac); null if unclear",
       "organiser": "organising club, or null",
       "entries_open": "YYYY-MM-DD when entries open, or null",
       "entries_close": "YYYY-MM-DD closing date for entries, or null",

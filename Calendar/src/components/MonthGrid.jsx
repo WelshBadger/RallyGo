@@ -6,7 +6,7 @@ import RallyRow from './RallyRow'
 
 const DAY_HEADERS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
 
-export default function MonthGrid({ rallies }) {
+export default function MonthGrid({ rallies, onEdit }) {
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth())
@@ -61,7 +61,7 @@ export default function MonthGrid({ rallies }) {
       <div className="space-y-3 mt-4">
         {list.length === 0
           ? <p className="text-center text-stone-500 text-sm py-6">No rallies {selected ? 'on this day' : 'this month'}.</p>
-          : list.map(r => <RallyRow key={r.key} rally={r} past={(r.end_date || r.date) < today} />)}
+          : list.map(r => <RallyRow key={r.key} rally={r} past={(r.end_date || r.date) < today} onEdit={onEdit} />)}
       </div>
     </div>
   )

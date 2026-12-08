@@ -2,7 +2,7 @@ import { countdownLabel, formatRange } from '../lib/dates'
 import { ArrowUpRight } from './Icons'
 
 // Pinned at the top of the season: the next rally, always in view.
-export default function NextRallyCard({ rally }) {
+export default function NextRallyCard({ rally, onEdit }) {
   if (!rally) {
     return (
       <div>
@@ -33,6 +33,9 @@ export default function NextRallyCard({ rally }) {
         )}
         {rally.infoUrl && (
           <a href={rally.infoUrl} className="pill-btn bg-carbon/10 text-carbon">Rally info <ArrowUpRight /></a>
+        )}
+        {onEdit && (!rally.shared || ['admin', 'editor'].includes(rally.role)) && (
+          <button type="button" onClick={() => onEdit(rally)} className="pill-btn bg-carbon/10 text-carbon">Edit</button>
         )}
       </div>
     </div>

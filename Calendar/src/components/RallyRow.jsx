@@ -1,8 +1,9 @@
 import { countdownLabel, formatRange } from '../lib/dates'
-import { surfaceDot } from '../lib/surface'
+import { surfaceDot, surfaceLabel } from '../lib/surface'
 import { ArrowUpRight } from './Icons'
 
-export default function RallyRow({ rally, past = false }) {
+export default function RallyRow({ rally, past = false, onEdit }) {
+  const canEdit = onEdit && (!rally.shared || ['admin', 'editor'].includes(rally.role))
   const countdown = !past && rally.date ? countdownLabel(rally.date, rally.end_date) : null
   return (
     <div className={`bg-white rounded-2xl border border-stone-200 p-4 ${rally.cancelled ? 'opacity-50' : ''}`}>
@@ -20,15 +21,20 @@ export default function RallyRow({ rally, past = false }) {
             {rally.location && <> · {rally.location}</>}
           </p>
           <div className="flex flex-wrap gap-1.5 mt-2">
+            {rally.entryStatus === 'entered' && <Tag tone="green">Entered</Tag>}
+            {rally.entryStatus === 'interested' && <Tag tone="amber">Interested</Tag>}
+            {rally.surface && <Tag>{surfaceLabel(rally.surface)}</Tag>}
+            {rally.driver && <Tag>Driver: {rally.driver}</Tag>}
             {rally.carNumber && <Tag>Car {rally.carNumber}</Tag>}
             {rally.isCustom && <Tag>Added by you</Tag>}
             {rally.shared && <Tag>Shared with you{rally.role ? ` · ${rally.role}` : ''}</Tag>}
-            {(rally.series || []).filter(Boolean).map(s => <Tag key={s}>{s}</Tag>)}
+            {rally.championships.map(c => <Tag key={c}>{c}</Tag>)}
           </div>
           <div className="flex flex-wrap gap-2 mt-3">
             {rally.packUrl && <a href={rally.packUrl} className="pill-btn !py-2 !px-3.5 !text-sm bg-carbon text-orange">Pack <ArrowUpRight width="14" height="14" /></a>}
             {rally.infoUrl && <a href={rally.infoUrl} className="pill-btn !py-2 !px-3.5 !text-sm bg-stone-100 text-carbon">Rally info <ArrowUpRight width="14" height="14" /></a>}
             {past && rally.resultsUrl && <a href={rally.resultsUrl} className="pill-btn !py-2 !px-3.5 !text-sm bg-stone-100 text-carbon">Results <ArrowUpRight width="14" height="14" /></a>}
+            {canEdit && <button type="button" onClick={() => onEdit(rally)} className="pill-btn !py-2 !px-3.5 !text-sm bg-stone-100 text-carbon">Edit</button>}
           </div>
         </div>
       </div>
@@ -36,6 +42,10 @@ export default function RallyRow({ rally, past = false }) {
   )
 }
 
-function Tag({ children }) {
-  return <span className="text-[11px] font-semibold text-stone-600 bg-stone-100 rounded-full px-2 py-0.5">{children}</span>
+const TONES = {
+  green: 'text-green-800 bg-green-100',
+  amber: 'text-amber-800 bg-amber-100',
+}
+function Tag({ children, tone }) {
+  return <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${TONES[tone] || 'text-stone-600 bg-stone-100'}`}>{children}</span>
 }
