@@ -98,7 +98,7 @@ export function splitSeason(rallies) {
 
 // Add a RallyGo calendar event to my calendar. Creates the same pack that
 // Logistics would create on first open; Logistics backfills stages later.
-export async function addFromCalendar(userId, event) {
+export async function addFromCalendar(userId, event, { notes } = {}) {
   const link = event.rally_id
     ? { rally_id: event.rally_id, calendar_event_id: null }
     : { rally_id: null, calendar_event_id: event.id }
@@ -107,12 +107,15 @@ export async function addFromCalendar(userId, event) {
     user_id: userId,
     team_members: [],
     fuel_schedule: [],
+    ...(notes ? { schedule_notes: notes } : {}),
   }).select('id').single()
   if (error) throw error
   return data
 }
 
-export async function addOwnRally(userId, { name, date, end_date, location }) {
+// notes (optional) lands in the pack's Schedule notes in Rally Logistics,
+// which is where imported entry dates and round info are kept.
+export async function addOwnRally(userId, { name, date, end_date, location, notes }) {
   const { data, error } = await supabase.from('logistics_packs').insert({
     user_id: userId,
     custom_name: name.trim(),
@@ -121,6 +124,7 @@ export async function addOwnRally(userId, { name, date, end_date, location }) {
     custom_location: location?.trim() || null,
     team_members: [],
     fuel_schedule: [],
+    ...(notes ? { schedule_notes: notes } : {}),
   }).select('id').single()
   if (error) throw error
   return data
