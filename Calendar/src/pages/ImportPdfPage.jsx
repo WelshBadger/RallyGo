@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext'
 import { addFromCalendar, addOwnRally, loadMyRallies } from '../lib/rallies'
 import { extractCalendarFile, isAccepted, matchEvent, roundNotes, MAX_PDF_MB } from '../lib/pdfImport'
 import { formatRange, todayISO } from '../lib/dates'
-import { surfaceDot } from '../lib/surface'
+import { SURFACE_OPTIONS, surfaceDot, surfaceLabel } from '../lib/surface'
+import { cleanChampionship } from '../lib/filters'
 import { Chevron } from '../components/Icons'
 
 // Upload a championship calendar (PDF, photo or screenshot), review the rounds it found, then add
@@ -21,6 +22,7 @@ export default function ImportPdfPage() {
   const [meta, setMeta] = useState({ championship: null, season: null })
   const [rows, setRows] = useState([])
   const [editing, setEditing] = useState(null)
+  const [driver, setDriver] = useState('')
 
   useEffect(() => {
     loadMyRallies(user.id)
@@ -82,11 +84,20 @@ export default function ImportPdfPage() {
     setStage('saving')
     let added = 0
     const failed = []
+    const champ = cleanChampionship(meta.championship)
     for (const r of chosen) {
       const notes = roundNotes(r.round, meta)
+      // Tag every round with the championship so the season can be filtered by it.
+      // Surface only needs saving when RallyGo doesn't already know it.
+      const extra = {
+        notes,
+        championships: champ ? [champ] : [],
+        surface: r.match?.surface && r.match.surface === r.round.surface ? null : r.round.surface,
+        driver: driver.trim() || null,
+      }
       try {
-        if (r.match) await addFromCalendar(user.id, r.match, { notes })
-        else await addOwnRally(user.id, { ...r.round, notes })
+        if (r.match) await addFromCalendar(user.id, r.match, extra)
+        else await addOwnRally(user.id, { ...r.round, ...extra })
         added++
       } catch {
         failed.push(r.round.name)
@@ -145,6 +156,13 @@ export default function ImportPdfPage() {
                 <span className="text-stone-500">{rows.length} {rows.length === 1 ? 'round' : 'rounds'}. Check the details, then add.</span>
                 <button className="font-bold underline" onClick={() => setAll(!allOn)}>{allOn ? 'Select none' : 'Select all'}</button>
               </div>
+            </div>
+
+            <div className="bg-white border border-stone-200 rounded-xl p-3 mb-3">
+              <label className="label" htmlFor="imp-driver">Driver (optional)</label>
+              <input id="imp-driver" className="field" value={driver} onChange={e => setDriver(e.target.value)}
+                placeholder="Who's driving these rounds?" autoComplete="off" />
+              <p className="text-xs text-stone-500 mt-1.5">Lets you filter your season by driver. You can change it per rally later.</p>
             </div>
 
             <ul className="space-y-2">
@@ -246,6 +264,13 @@ function RoundRow({ row, editing, onToggle, onEdit, onChange }) {
               <label className="label" htmlFor={`c${row.id}`}>Entries close</label>
               <input id={`c${row.id}`} type="date" className="field" value={round.entries_close || ''} onChange={set('entries_close')} />
             </div>
+          </div>
+          <div>
+            <label className="label" htmlFor={`s${row.id}`}>Surface</label>
+            <select id={`s${row.id}`} className="field" value={round.surface || ''} onChange={set('surface')}>
+              <option value="">Not set</option>
+              {SURFACE_OPTIONS.map(s => <option key={s} value={s}>{surfaceLabel(s)}</option>)}
+            </select>
           </div>
           {match && <p className="text-xs text-stone-500">Matched to <b>{match.name}</b> on the RallyGo calendar, so it will link to the full rally info.</p>}
         </div>

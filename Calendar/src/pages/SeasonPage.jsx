@@ -6,6 +6,9 @@ import NextRallyCard from '../components/NextRallyCard'
 import RallyRow from '../components/RallyRow'
 import MonthGrid from '../components/MonthGrid'
 import { Plus } from '../components/Icons'
+import FilterBar from '../components/FilterBar'
+import EditRallySheet from '../components/EditRallySheet'
+import { activeCount, applyFilters, loadFilters, saveFilters } from '../lib/filters'
 
 // Home screen. Opens straight onto the competitor's season with the next
 // rally pinned at the top, so the calendar is always the first thing in view.
@@ -17,6 +20,8 @@ export default function SeasonPage() {
   const [offline, setOffline] = useState(false)
   const [view, setView] = useState(() => localStorage.getItem('seasonView') || 'list')
   const [showPast, setShowPast] = useState(false)
+  const [filters, setFilters] = useState(loadFilters)
+  const [editing, setEditing] = useState(null)
 
   useEffect(() => {
     let live = true
@@ -29,8 +34,17 @@ export default function SeasonPage() {
 
   useEffect(() => { localStorage.setItem('seasonView', view) }, [view])
 
-  const { upcoming, past, next } = useMemo(() => splitSeason(rallies), [rallies])
-  const rest = upcoming.filter(r => r !== next)
+  useEffect(() => { saveFilters(filters) }, [filters])
+
+  // The next rally stays pinned whatever the filters; they narrow the season below it.
+  const { next } = useMemo(() => splitSeason(rallies), [rallies])
+  const filtered = useMemo(() => applyFilters(rallies, filters), [rallies, filters])
+  const { upcoming, past } = useMemo(() => splitSeason(filtered), [filtered])
+  const filtering = activeCount(filters) > 0
+  // Unfiltered, the next rally is only shown in the hero; filtered, list every match.
+  const rest = filtering ? upcoming : upcoming.filter(r => r !== next)
+
+  const onSaved = (updated) => setRallies(rs => rs.map(r => (r.key === updated.key ? updated : r)))
 
   return (
     <div className="min-h-dvh pb-28">
@@ -39,7 +53,7 @@ export default function SeasonPage() {
           <span className="display text-2xl">My rallies</span>
           <button onClick={signOut} className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Sign out</button>
         </div>
-        {loading ? <div className="h-40 rounded-2xl bg-carbon/10 animate-pulse" /> : <NextRallyCard rally={next} />}
+        {loading ? <div className="h-40 rounded-2xl bg-carbon/10 animate-pulse" /> : <NextRallyCard rally={next} onEdit={setEditing} />}
       </header>
 
       <main className="max-w-xl mx-auto px-4 -mt-4">
@@ -61,17 +75,21 @@ export default function SeasonPage() {
           </div>
         </div>
 
+        {!loading && rallies.length > 0 && (
+          <FilterBar rallies={rallies} filters={filters} onChange={setFilters} shown={filtered.length} total={rallies.length} />
+        )}
+
         {loading ? (
           <div className="space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-28 bg-white rounded-2xl animate-pulse" />)}</div>
         ) : view === 'month' ? (
-          <MonthGrid rallies={rallies} />
+          <MonthGrid rallies={filtered} onEdit={setEditing} />
         ) : (
           <>
-            {rest.length === 0 && !next && (
-              <p className="text-stone-500 text-sm py-4">No upcoming rallies. Tap + to add one.</p>
-            )}
+            {rest.length === 0 && (filtering
+              ? <p className="text-stone-500 text-sm py-4">No upcoming rallies match these filters.</p>
+              : !next && <p className="text-stone-500 text-sm py-4">No upcoming rallies. Tap + to add one.</p>)}
             <div className="space-y-3">
-              {rest.map(r => <RallyRow key={r.key} rally={r} />)}
+              {rest.map(r => <RallyRow key={r.key} rally={r} onEdit={setEditing} />)}
             </div>
 
             {past.length > 0 && (
@@ -79,12 +97,14 @@ export default function SeasonPage() {
                 <button onClick={() => setShowPast(s => !s)} className="text-sm font-bold text-stone-500 mb-3">
                   {showPast ? 'Hide' : 'Show'} past rallies ({past.length})
                 </button>
-                {showPast && <div className="space-y-3">{past.map(r => <RallyRow key={r.key} rally={r} past />)}</div>}
+                {showPast && <div className="space-y-3">{past.map(r => <RallyRow key={r.key} rally={r} past onEdit={setEditing} />)}</div>}
               </div>
             )}
           </>
         )}
       </main>
+
+      <EditRallySheet rally={editing} allRallies={rallies} onClose={() => setEditing(null)} onSaved={onSaved} />
 
       <Link to="/add" aria-label="Add a rally"
         className="fixed right-5 bottom-[calc(20px+env(safe-area-inset-bottom))] w-14 h-14 rounded-full bg-carbon text-orange flex items-center justify-center shadow-lg active:scale-95 transition-transform">

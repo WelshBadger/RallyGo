@@ -1,13 +1,14 @@
 import { supabase } from './supabase'
 import { LOGISTICS_URL, RALLYGO_URL } from './config'
 import { todayISO } from './dates'
+import { mergeChampionships } from './filters'
 
 // A competitor's rallies are their Rally Logistics packs: ones they own
 // (from the RallyGo calendar or added themselves) and ones shared with them.
 // That keeps one list, so anything added here also shows in Logistics.
 
-const PACK_FIELDS = 'id, user_id, rally_id, calendar_event_id, custom_name, custom_date, custom_end_date, custom_location, car_number, results_url'
-const CACHE_KEY = 'myRallies:v1'
+const PACK_FIELDS = 'id, user_id, rally_id, calendar_event_id, custom_name, custom_date, custom_end_date, custom_location, car_number, results_url, championships, surface, driver, entry_status'
+const CACHE_KEY = 'myRallies:v2'
 
 export async function loadCalendarEvents() {
   const { data, error } = await supabase
@@ -42,8 +43,11 @@ function toRally(pack, events, { shared = false, role = null } = {}) {
     date: pack.custom_date || ev?.date || null,
     end_date: pack.custom_end_date || ev?.end_date || null,
     location: pack.custom_location || ev?.location || null,
-    surface: ev?.surface || null,
-    series: ev?.series || [],
+    // The competitor's own setting wins over the RallyGo calendar's
+    surface: pack.surface || ev?.surface || null,
+    championships: mergeChampionships(pack.championships, ev?.series),
+    driver: pack.driver || null,
+    entryStatus: pack.entry_status || null,
     cancelled: ev?.status === 'cancelled',
     carNumber: pack.car_number || null,
     resultsUrl: pack.results_url || null,
@@ -98,7 +102,17 @@ export function splitSeason(rallies) {
 
 // Add a RallyGo calendar event to my calendar. Creates the same pack that
 // Logistics would create on first open; Logistics backfills stages later.
-export async function addFromCalendar(userId, event, { notes } = {}) {
+// Optional calendar details set when adding (e.g. from a championship import)
+function details({ championships, surface, driver, entryStatus } = {}) {
+  const out = {}
+  if (championships?.length) out.championships = championships
+  if (surface) out.surface = surface
+  if (driver) out.driver = driver
+  if (entryStatus) out.entry_status = entryStatus
+  return out
+}
+
+export async function addFromCalendar(userId, event, { notes, ...extra } = {}) {
   const link = event.rally_id
     ? { rally_id: event.rally_id, calendar_event_id: null }
     : { rally_id: null, calendar_event_id: event.id }
@@ -108,6 +122,7 @@ export async function addFromCalendar(userId, event, { notes } = {}) {
     team_members: [],
     fuel_schedule: [],
     ...(notes ? { schedule_notes: notes } : {}),
+    ...details(extra),
   }).select('id').single()
   if (error) throw error
   return data
@@ -115,7 +130,7 @@ export async function addFromCalendar(userId, event, { notes } = {}) {
 
 // notes (optional) lands in the pack's Schedule notes in Rally Logistics,
 // which is where imported entry dates and round info are kept.
-export async function addOwnRally(userId, { name, date, end_date, location, notes }) {
+export async function addOwnRally(userId, { name, date, end_date, location, notes, ...extra }) {
   const { data, error } = await supabase.from('logistics_packs').insert({
     user_id: userId,
     custom_name: name.trim(),
@@ -125,7 +140,19 @@ export async function addOwnRally(userId, { name, date, end_date, location, note
     team_members: [],
     fuel_schedule: [],
     ...(notes ? { schedule_notes: notes } : {}),
+    ...details(extra),
   }).select('id').single()
   if (error) throw error
   return data
+}
+
+// Save the calendar details a competitor can set on one of their rallies.
+export async function updateRallyDetails(packId, { championships, surface, driver, entryStatus }) {
+  const { error } = await supabase.from('logistics_packs').update({
+    championships: championships || [],
+    surface: surface || null,
+    driver: driver?.trim() || null,
+    entry_status: entryStatus || null,
+  }).eq('id', packId)
+  if (error) throw error
 }
