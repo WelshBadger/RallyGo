@@ -3,12 +3,12 @@ import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { addFromCalendar, addOwnRally, loadMyRallies } from '../lib/rallies'
-import { extractCalendarPdf, matchEvent, roundNotes, MAX_PDF_MB } from '../lib/pdfImport'
+import { extractCalendarFile, isAccepted, matchEvent, roundNotes, MAX_PDF_MB } from '../lib/pdfImport'
 import { formatRange, todayISO } from '../lib/dates'
 import { surfaceDot } from '../lib/surface'
 import { Chevron } from '../components/Icons'
 
-// Upload a championship calendar PDF, review the rounds it found, then add
+// Upload a championship calendar (PDF, photo or screenshot), review the rounds it found, then add
 // the ones you want. Nothing is saved until you press Add.
 export default function ImportPdfPage() {
   const { user } = useAuth()
@@ -37,13 +37,13 @@ export default function ImportPdfPage() {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    if (file.type && file.type !== 'application/pdf') { toast.error('Please choose a PDF'); return }
+    if (!isAccepted(file)) { toast.error('Please choose a PDF or a photo'); return }
     setFileName(file.name)
     setStage('reading')
     try {
-      const result = await extractCalendarPdf(file)
+      const result = await extractCalendarFile(file)
       if (!result.events?.length) {
-        toast.error("Couldn't find any rallies in that PDF")
+        toast.error("Couldn't find any rallies in that file")
         setStage('pick')
         return
       }
@@ -57,7 +57,7 @@ export default function ImportPdfPage() {
       }))
       setStage('review')
     } catch (err) {
-      toast.error(err.message || 'Could not read that PDF')
+      toast.error(err.message || 'Could not read that file')
       setStage('pick')
     }
   }
@@ -112,24 +112,24 @@ export default function ImportPdfPage() {
       </header>
 
       <main className="max-w-xl mx-auto px-4 -mt-4">
-        <input ref={fileRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={onFile} />
+        <input ref={fileRef} type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" className="hidden" onChange={onFile} />
 
         {stage === 'pick' && (
           <div className="bg-white border border-stone-200 rounded-2xl p-5 space-y-4">
             <p className="text-sm text-stone-600">
-              Upload a championship's calendar as a PDF. We'll pull out each round with its dates, venue and entry deadlines, and you choose which ones go on your calendar.
+              Upload a championship's calendar as a PDF, or a photo or screenshot of it (a Facebook post is fine). We'll pull out each round with its dates, venue and entry deadlines, and you choose which ones go on your calendar.
             </p>
             <button onClick={() => fileRef.current?.click()} className="pill-btn w-full bg-carbon text-orange">
-              Choose a PDF
+              Choose a PDF or photo
             </button>
-            <p className="text-xs text-stone-500">Up to {MAX_PDF_MB} MB. Rounds that are already on the RallyGo calendar are linked to their full rally info.</p>
+            <p className="text-xs text-stone-500">PDFs up to {MAX_PDF_MB} MB. Rounds that are already on the RallyGo calendar are linked to their full rally info.</p>
           </div>
         )}
 
         {stage === 'reading' && (
           <div className="bg-white border border-stone-200 rounded-2xl p-6 text-center space-y-3">
             <div className="mx-auto w-9 h-9 rounded-full border-4 border-orange border-t-transparent animate-spin" />
-            <p className="font-bold">Reading {fileName || 'your PDF'}…</p>
+            <p className="font-bold truncate">Reading {fileName || 'your calendar'}…</p>
             <p className="text-sm text-stone-500">This usually takes 20 to 40 seconds.</p>
           </div>
         )}
@@ -157,7 +157,7 @@ export default function ImportPdfPage() {
             </ul>
 
             <button onClick={() => fileRef.current?.click()} disabled={stage === 'saving'}
-              className="mt-4 text-sm font-bold text-stone-500 underline">Try a different PDF</button>
+              className="mt-4 text-sm font-bold text-stone-500 underline">Try a different file</button>
           </>
         )}
       </main>

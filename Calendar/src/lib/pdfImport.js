@@ -1,7 +1,7 @@
 import { supabase, SUPABASE_URL, SUPABASE_KEY } from './supabase'
 import { todayISO } from './dates'
 
-// Championship calendar PDF import: send the PDF to the
+// Championship calendar import (PDF or image): send the file to the
 // extract-championship-calendar edge function, then match each round it finds
 // against the RallyGo calendar so matched rounds link to the full rally info.
 
@@ -16,11 +16,40 @@ function fileToBase64(file) {
   })
 }
 
-export async function extractCalendarPdf(file) {
-  if (file.size > MAX_PDF_MB * 1024 * 1024) throw new Error(`That PDF is too big (${MAX_PDF_MB} MB max)`)
+const isPdf = (file) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name)
+export const isAccepted = (file) => isPdf(file) || file.type.startsWith('image/') || /\.(heic|heif|jpe?g|png|webp)$/i.test(file.name)
+
+// Photos (including iPhone HEIC) are redrawn to a JPEG no more than 2000px on
+// the long edge. That keeps them small for poor signal and well under the AI's
+// image limit, and the canvas decodes HEIC where the browser can show it.
+function imageToJpegBase64(file, maxEdge = 2000) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.naturalWidth * scale)
+      canvas.height = Math.round(img.naturalHeight * scale)
+      const ctx = canvas.getContext('2d')
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/jpeg', 0.88).split(',')[1] || '')
+    }
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't open that image. Try a screenshot or a JPEG.")) }
+    img.src = url
+  })
+}
+
+export async function extractCalendarFile(file) {
+  const pdf = isPdf(file)
+  if (pdf && file.size > MAX_PDF_MB * 1024 * 1024) throw new Error(`That PDF is too big (${MAX_PDF_MB} MB max)`)
   const { data: { session } } = await supabase.auth.getSession()
   if (!session) throw new Error('Please sign in again')
-  const pdfBase64 = await fileToBase64(file)
+  const fileBase64 = pdf ? await fileToBase64(file) : await imageToJpegBase64(file)
+  const mediaType = pdf ? 'application/pdf' : 'image/jpeg'
 
   let res
   try {
@@ -31,7 +60,7 @@ export async function extractCalendarPdf(file) {
         Authorization: `Bearer ${session.access_token}`,
         apikey: SUPABASE_KEY,
       },
-      body: JSON.stringify({ pdfBase64, today: todayISO() }),
+      body: JSON.stringify({ fileBase64, mediaType, today: todayISO() }),
     })
   } catch {
     throw new Error('Could not reach the server. Check your signal.')

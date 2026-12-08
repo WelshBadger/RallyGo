@@ -1,6 +1,7 @@
-// Championship calendar PDF → list of rounds, for the competitor calendar app.
+// Championship calendar PDF or image → list of rounds, for the competitor calendar app.
 //
-// A competitor uploads a championship's calendar PDF; this returns the rounds
+// A competitor uploads a championship's calendar (PDF, or a photo/screenshot
+// such as a Facebook calendar graphic); this returns the rounds
 // it lists so the app can show them for review before anything is saved.
 // Nothing is written to the database here.
 //
@@ -20,6 +21,8 @@ const corsHeaders = {
 
 const MODEL = 'claude-opus-5-5'
 const MAX_PDF_BYTES = 20 * 1024 * 1024
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -34,7 +37,7 @@ const strOrNull = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().
 const SURFACES = new Set(['gravel', 'tarmac', 'mixed', 'road_rally', 'snow'])
 
 function prompt(today: string) {
-  return `This PDF is a motorsport (stage rally / road rally) championship calendar. Extract every event (round) it lists.
+  return `This document or image is a motorsport (stage rally / road rally) championship calendar. It may be a photo or social media graphic: ignore logos, photos and adverts and read only the calendar itself. Extract every event (round) it lists.
 
 Today's date is ${today}. If a date has no year, work it out from the season shown in the document; if none is shown, assume the next occurrence on or after today.
 
@@ -80,9 +83,20 @@ Deno.serve(async (req) => {
     const { data: { user }, error: authError } = await supabase.auth.getUser(token)
     if (authError || !user) return json({ error: 'Please sign in again' }, 401)
 
-    const { pdfBase64, today } = await req.json()
-    if (!pdfBase64 || typeof pdfBase64 !== 'string') return json({ error: 'No PDF received' }, 400)
-    if (pdfBase64.length * 0.75 > MAX_PDF_BYTES) return json({ error: 'That PDF is too big (20 MB max)' }, 413)
+    // fileBase64 + mediaType; pdfBase64 is the older PDF-only field.
+    const input = await req.json()
+    const data: unknown = input.fileBase64 ?? input.pdfBase64
+    const mediaType: string = input.fileBase64 ? String(input.mediaType || '') : 'application/pdf'
+    const today = input.today
+    if (!data || typeof data !== 'string') return json({ error: 'No file received' }, 400)
+    const isImage = IMAGE_TYPES.has(mediaType)
+    if (!isImage && mediaType !== 'application/pdf') return json({ error: 'Please upload a PDF or a photo (JPEG or PNG)' }, 400)
+    if (data.length * 0.75 > (isImage ? MAX_IMAGE_BYTES : MAX_PDF_BYTES)) {
+      return json({ error: isImage ? 'That image is too big (5 MB max)' : 'That PDF is too big (20 MB max)' }, 413)
+    }
+    const fileBlock = isImage
+      ? { type: 'image', source: { type: 'base64', media_type: mediaType, data } }
+      : { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data } }
 
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
     if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set on this function')
@@ -102,7 +116,7 @@ Deno.serve(async (req) => {
         messages: [{
           role: 'user',
           content: [
-            { type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdfBase64 } },
+            fileBlock,
             { type: 'text', text: prompt(todayStr) },
           ],
         }],
@@ -119,7 +133,7 @@ Deno.serve(async (req) => {
     try {
       parsed = JSON.parse(text.slice(start, end + 1))
     } catch {
-      throw new Error("Couldn't read the calendar from that PDF. Try a clearer copy.")
+      throw new Error("Couldn't read the calendar from that file. Try a clearer copy.")
     }
 
     const events = (Array.isArray(parsed.events) ? parsed.events : [])
