@@ -4,6 +4,8 @@ import SeasonPage from './pages/SeasonPage'
 import AddRallyPage from './pages/AddRallyPage'
 import ImportPdfPage from './pages/ImportPdfPage'
 import LoginPage from './pages/LoginPage'
+import SharePage from './pages/SharePage'
+import SharedSeasonPage from './pages/SharedSeasonPage'
 
 function Private({ children }) {
   const { user, loading } = useAuth()
@@ -20,6 +22,8 @@ export default function App() {
       <Route path="/" element={<Private><SeasonPage /></Private>} />
       <Route path="/add" element={<Private><AddRallyPage /></Private>} />
       <Route path="/import" element={<Private><ImportPdfPage /></Private>} />
+      <Route path="/share" element={<Private><SharePage /></Private>} />
+      <Route path="/s/:token" element={<SharedSeasonPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
