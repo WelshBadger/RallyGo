@@ -25,3 +25,13 @@ cd Calendar
 npm install
 npm run dev
 ```
+
+## Championship PDF import (/import)
+"Add a rally" → "Import a championship calendar". The competitor uploads a
+championship calendar PDF; the `extract-championship-calendar` edge function
+(Supabase, verify_jwt off, checks the session itself, uses ANTHROPIC_API_KEY)
+returns the rounds without saving anything. The review screen lets them tick,
+edit and add rounds. Rounds that match a RallyGo calendar event (same weekend
+plus a shared name word) are added as linked packs; the rest as custom packs.
+Round, entry open/close dates and organiser go into the pack's Schedule notes,
+which Rally Logistics shows in Event Schedule.

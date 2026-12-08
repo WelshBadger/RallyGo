@@ -77,6 +77,15 @@ export default function AddRallyPage() {
       </header>
 
       <main className="max-w-xl mx-auto px-4 -mt-4">
+        <Link to="/import" className="flex items-center gap-3 bg-carbon text-white rounded-2xl p-4 mb-4">
+          <span className="w-10 h-10 rounded-xl bg-orange text-carbon font-extrabold text-xs flex items-center justify-center flex-shrink-0">PDF</span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-bold leading-snug">Import a championship calendar</span>
+            <span className="block text-sm text-white/60">Upload the PDF and pick the rounds you're doing</span>
+          </span>
+          <Chevron />
+        </Link>
+
         <div className="flex bg-stone-200 rounded-full p-1 text-sm font-bold mb-5">
           {[['calendar', 'From the calendar'], ['own', 'Add my own']].map(([k, label]) => (
             <button key={k} onClick={() => setTab(k)}
