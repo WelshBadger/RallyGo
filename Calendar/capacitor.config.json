@@ -1,0 +1,21 @@
+{
+  "appId": "uk.co.rallygo.calendar",
+  "appName": "My Rallies",
+  "webDir": "dist",
+  "backgroundColor": "#ffffff",
+  "ios": {
+    "contentInset": "never",
+    "scheme": "My Rallies"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#303030",
+      "showSpinner": false
+    }
+  }
+}

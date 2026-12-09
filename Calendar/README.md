@@ -41,3 +41,19 @@ edit and add rounds. Rounds that match a RallyGo calendar event (same weekend
 plus a shared name word) are added as linked packs; the rest as custom packs.
 Round, entry open/close dates and organiser go into the pack's Schedule notes,
 which Rally Logistics shows in Event Schedule.
+
+## Phone app (App Store and Google Play)
+
+The same web app is wrapped as a native app with [Capacitor](https://capacitorjs.com)
+(app id `uk.co.rallygo.calendar`, name "My Rallies"). Native projects live in
+`ios/` and `android/`; icons and splash are generated from `assets/` with
+`npx capacitor-assets generate`.
+
+- After changing the web code: `npm run build && npx cap sync` (Capacitor 9 needs Node 24+).
+- Store builds are made in the cloud by `.github/workflows/calendar-app.yml`
+  (Actions → "Calendar phone app" → Run workflow), so no Xcode or Android Studio
+  is needed. Pull requests get a test build of both apps.
+- Links out to Rally Logistics and RallyGo open in an in-app browser sheet;
+  share links always use https://calendar.rallygo.co.uk.
+- Account deletion (`/account`, `/delete-account`) calls the Supabase edge
+  function in `supabase/functions/delete-account`. Privacy policy: `/privacy`.

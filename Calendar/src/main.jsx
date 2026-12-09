@@ -4,10 +4,12 @@ import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
 import { AuthProvider } from './context/AuthContext'
+import { isNative } from './lib/native'
 import '@fontsource-variable/bricolage-grotesque/wdth.css'
 import './index.css'
 
-if ('serviceWorker' in navigator) {
+// The app-store build ships its files inside the app, so it needs no service worker.
+if (!isNative && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').then((reg) => reg.update()).catch(() => {})
   })

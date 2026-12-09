@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">My Rallies</string>
+    <string name="title_activity_main">My Rallies</string>
+    <string name="package_name">uk.co.rallygo.calendar</string>
+    <string name="custom_url_scheme">uk.co.rallygo.calendar</string>
+</resources>

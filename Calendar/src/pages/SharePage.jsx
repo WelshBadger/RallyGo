@@ -4,6 +4,7 @@ import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { getOrCreateShare, resetShare, shareLinks } from '../lib/share'
 import { ArrowUpRight, Chevron } from '../components/Icons'
+import { copyText, shareUrl } from '../lib/native'
 
 // Share my season, and subscribe to it from Apple or Google Calendar.
 export default function SharePage() {
@@ -19,15 +20,12 @@ export default function SharePage() {
   const links = token ? shareLinks(token) : null
 
   async function share() {
-    if (navigator.share) {
-      try { await navigator.share({ title: 'My rally season', url: links.page }) } catch {}
-      return
-    }
+    if (await shareUrl('My rally season', links.page)) return
     copy(links.page, 'Share link copied')
   }
 
   async function copy(text, msg) {
-    try { await navigator.clipboard.writeText(text); toast.success(msg) }
+    try { await copyText(text); toast.success(msg) }
     catch { toast.error('Could not copy. Press and hold the link instead.') }
   }
 
