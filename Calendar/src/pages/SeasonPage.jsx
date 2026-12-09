@@ -13,7 +13,7 @@ import { WHEN, activeCount, applyFilters, inWhen, loadFilters, loadWhen, saveFil
 // Home screen. Opens straight onto the competitor's season with the next
 // rally pinned at the top, so the calendar is always the first thing in view.
 export default function SeasonPage() {
-  const { user, signOut } = useAuth()
+  const { user } = useAuth()
   const cached = useMemo(() => cachedMyRallies(user.id), [user.id])
   const [rallies, setRallies] = useState(cached?.rallies || [])
   const [loading, setLoading] = useState(!cached)
@@ -56,7 +56,7 @@ export default function SeasonPage() {
           <span className="display text-2xl">My rallies</span>
           <div className="flex gap-2">
             <Link to="/share" className="text-sm font-bold bg-carbon text-orange rounded-full px-3 py-1.5">Share</Link>
-            <button onClick={signOut} className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Sign out</button>
+            <Link to="/account" className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Account</Link>
           </div>
         </div>
         {loading ? <div className="h-40 rounded-2xl bg-carbon/10 animate-pulse" /> : <NextRallyCard rally={next} onEdit={setEditing} />}

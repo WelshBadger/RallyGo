@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { publicOrigin } from './native'
 
 // One secret token per competitor (table calendar_shares). The token is the
 // whole key: the share page and the calendar feed both read through the
@@ -27,11 +28,12 @@ export async function loadShared(token) {
 }
 
 export function shareLinks(token) {
-  const host = window.location.host
+  const origin = publicOrigin()
+  const host = new URL(origin).host
   const feed = `${host}/api/ics?t=${token}`
   const webcal = `webcal://${feed}`
   return {
-    page: `${window.location.origin}/s/${token}`,
+    page: `${origin}/s/${token}`,
     feed: `https://${feed}`,
     apple: webcal,
     google: `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`,

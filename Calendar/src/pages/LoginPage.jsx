@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
@@ -80,6 +80,7 @@ export default function LoginPage() {
             ? <>New here? <button className="font-bold text-carbon underline" onClick={() => setMode('signup')}>Create a free account</button></>
             : <>Already have an account? <button className="font-bold text-carbon underline" onClick={() => setMode('signin')}>Sign in</button></>}
         </p>
+        <p className="text-center text-xs text-stone-400 mt-6 pb-8"><Link to="/privacy" className="underline">Privacy policy</Link></p>
       </main>
     </div>
   )

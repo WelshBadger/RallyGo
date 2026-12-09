@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import SeasonPage from './pages/SeasonPage'
 import AddRallyPage from './pages/AddRallyPage'
@@ -6,6 +7,9 @@ import ImportPdfPage from './pages/ImportPdfPage'
 import LoginPage from './pages/LoginPage'
 import SharePage from './pages/SharePage'
 import SharedSeasonPage from './pages/SharedSeasonPage'
+import AccountPage from './pages/AccountPage'
+import PrivacyPage from './pages/PrivacyPage'
+import { initNative } from './lib/native'
 
 function Private({ children }) {
   const { user, loading } = useAuth()
@@ -16,6 +20,8 @@ function Private({ children }) {
 }
 
 export default function App() {
+  const navigate = useNavigate()
+  useEffect(() => { initNative(navigate) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -23,6 +29,9 @@ export default function App() {
       <Route path="/add" element={<Private><AddRallyPage /></Private>} />
       <Route path="/import" element={<Private><ImportPdfPage /></Private>} />
       <Route path="/share" element={<Private><SharePage /></Private>} />
+      <Route path="/account" element={<Private><AccountPage /></Private>} />
+      <Route path="/delete-account" element={<Private><AccountPage /></Private>} />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/s/:token" element={<SharedSeasonPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
