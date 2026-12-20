@@ -9,7 +9,7 @@ export default function SubscriptionPage() {
 
   return (
     <>
-    <PageHero title="Your subscription" sub="Rally Logistics is a subscription service for crews." />
+    <PageHero back={{ to: '/account', label: 'Account' }} title="Your subscription" sub="Rally Logistics is a subscription service for crews." />
     <main className="max-w-sm mx-auto px-4 py-6 space-y-5">
 
       <div className="bg-rl-accent/8 border border-rl-accent/20 rounded-2xl p-5">

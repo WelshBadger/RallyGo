@@ -1,3 +1,4 @@
+import BackToRallyGo from '../components/BackToRallyGo'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -45,6 +46,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-dvh">
       <header className="hero hero-narrow">
+        <BackToRallyGo />
         <h1 className="display text-[clamp(2.8rem,15vw,5rem)] mt-6">My rallies</h1>
         <p className="font-semibold mt-2 max-w-[30ch]">Your whole season in one place. Sign in with your Rally Logistics account.</p>
       </header>
