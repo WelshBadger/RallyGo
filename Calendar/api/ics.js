@@ -1,5 +1,6 @@
 // Calendar feed for Apple / Google / Outlook subscriptions:
-//   GET /api/ics?t=<share token>  ->  text/calendar
+//   GET /api/ics?t=<share token>  ->  a competitor's season
+//   GET /api/ics?c=<club token>   ->  a club or championship calendar
 // Reads through the shared_calendar() database function with the public
 // (publishable) key, so it can only see what the share page can see.
 
@@ -30,7 +31,7 @@ function dayAfter(iso) {
 
 export function buildIcs(data, stamp = new Date()) {
   const now = stamp.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
-  const title = data.owner ? `${data.owner}'s rallies` : 'My rallies'
+  const title = data.title || (data.owner ? `${data.owner}'s rallies` : 'My rallies')
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -45,7 +46,7 @@ export function buildIcs(data, stamp = new Date()) {
   for (const r of data.rallies || []) {
     if (!r.date) continue
     const end = r.end_date && r.end_date >= r.date ? r.end_date : r.date
-    const url = r.rally_id ? `${RALLYGO_URL}/event/${r.rally_id}` : null
+    const url = r.rally_id ? `${RALLYGO_URL}/event/${r.rally_id}` : (r.link_url || null)
     lines.push(
       'BEGIN:VEVENT',
       `UID:${r.pack_id}@calendar.rallygo.co.uk`,
@@ -61,7 +62,9 @@ export function buildIcs(data, stamp = new Date()) {
       r.entry_status === 'entered' ? 'Entered' : r.entry_status === 'interested' ? 'Interested' : null,
       r.driver ? `Driver: ${r.driver}` : null,
       r.car_number ? `Car ${r.car_number}` : null,
-      url ? `Rally info: ${url}` : null,
+      r.club ? `From ${r.club}` : null,
+      r.details || null,
+      url ? `${r.rally_id ? 'Rally info' : 'Info'}: ${url}` : null,
     ].filter(Boolean)
     if (url) lines.push(`URL:${url}`)
     if (notes.length) lines.push(`DESCRIPTION:${esc(notes.join('\n'))}`)
@@ -71,26 +74,46 @@ export function buildIcs(data, stamp = new Date()) {
   return lines.map(fold).join('\r\n') + '\r\n'
 }
 
+// A club calendar in the same shape buildIcs reads for a competitor's season
+export function clubToSeason(data) {
+  if (!data?.club) return null
+  return {
+    title: data.club.name,
+    rallies: (data.events || []).map(e => ({
+      pack_id: `club-${e.id}`,
+      name: e.name,
+      date: e.date,
+      end_date: e.end_date,
+      location: e.location,
+      cancelled: e.cancelled,
+      details: e.details,
+      link_url: e.link_url,
+    })),
+  }
+}
+
 export default async function handler(req, res) {
-  const token = String(req.query?.t || '').trim()
+  const club = req.query?.c != null
+  const token = String((club ? req.query.c : req.query?.t) || '').trim()
   if (!/^[a-f0-9]{16,64}$/i.test(token)) {
     res.status(404).send('Calendar not found')
     return
   }
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/shared_calendar`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${club ? 'club_calendar' : 'shared_calendar'}`, {
       method: 'POST',
       headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_token: token }),
     })
     if (!r.ok) throw new Error(`supabase ${r.status}`)
-    const data = await r.json()
+    const raw = await r.json()
+    const data = club ? clubToSeason(raw) : raw
     if (!data) {
       res.status(404).send('Calendar not found')
       return
     }
     res.setHeader('Content-Type', 'text/calendar; charset=utf-8')
-    res.setHeader('Content-Disposition', 'inline; filename="rallies.ics"')
+    res.setHeader('Content-Disposition', `inline; filename="${club ? 'club' : 'rallies'}.ics"`)
     res.setHeader('Cache-Control', 'public, max-age=900, s-maxage=900')
     res.status(200).send(buildIcs(data))
   } catch (e) {

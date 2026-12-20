@@ -7,7 +7,7 @@ import { mergeChampionships } from './filters'
 // (from the RallyGo calendar or added themselves) and ones shared with them.
 // That keeps one list, so anything added here also shows in Logistics.
 
-const PACK_FIELDS = 'id, user_id, rally_id, calendar_event_id, custom_name, custom_date, custom_end_date, custom_location, car_number, results_url, championships, surface, driver, entry_status'
+const PACK_FIELDS = 'id, user_id, rally_id, calendar_event_id, custom_name, custom_date, custom_end_date, custom_location, car_number, results_url, championships, surface, driver, entry_status, club_event_id'
 const CACHE_KEY = 'myRallies:v2'
 
 export async function loadCalendarEvents() {
@@ -19,7 +19,20 @@ export async function loadCalendarEvents() {
   return data || []
 }
 
-function toRally(pack, events, { shared = false, role = null } = {}) {
+function toRally(pack, events, { shared = false, role = null, clubEvents = {} } = {}) {
+  // Added from a club or championship calendar: the club's current details win
+  // over the copy made when it was added, so date changes reach the competitor.
+  const ce = pack.club_event_id ? clubEvents[pack.club_event_id] : null
+  if (ce) {
+    pack = {
+      ...pack,
+      custom_name: ce.name,
+      custom_date: ce.date,
+      custom_end_date: ce.end_date,
+      custom_location: ce.location,
+      surface: pack.surface || ce.surface,
+    }
+  }
   const ev = (pack.rally_id && events.find(e => e.rally_id === pack.rally_id))
     || (pack.calendar_event_id && events.find(e => e.id === pack.calendar_event_id))
     || null
@@ -35,6 +48,7 @@ function toRally(pack, events, { shared = false, role = null } = {}) {
   const rallyId = pack.rally_id || ev?.rally_id
   if (rallyId) infoUrl = `${RALLYGO_URL}/event/${rallyId}`
   else if (ev) infoUrl = `${RALLYGO_URL}/calendar/event/${ev.id}`
+  else if (ce?.link_url) infoUrl = ce.link_url
 
   return {
     key: pack.id,
@@ -48,7 +62,9 @@ function toRally(pack, events, { shared = false, role = null } = {}) {
     championships: mergeChampionships(pack.championships, ev?.series),
     driver: pack.driver || null,
     entryStatus: pack.entry_status || null,
-    cancelled: ev?.status === 'cancelled',
+    cancelled: ce ? !!ce.cancelled : ev?.status === 'cancelled',
+    club: ce?.clubs?.name || null,
+    clubEventId: pack.club_event_id || null,
     carNumber: pack.car_number || null,
     resultsUrl: pack.results_url || null,
     isCustom,
@@ -61,6 +77,19 @@ function toRally(pack, events, { shared = false, role = null } = {}) {
   }
 }
 
+// Current details of the club events behind club packs. Only readable while
+// the competitor is still a member; otherwise the pack's own copy is used.
+async function loadClubEventsFor(packs) {
+  const ids = [...new Set(packs.map(p => p.club_event_id).filter(Boolean))]
+  if (!ids.length) return {}
+  const { data, error } = await supabase
+    .from('club_events')
+    .select('id, name, date, end_date, location, surface, link_url, cancelled, clubs(name)')
+    .in('id', ids)
+  if (error) return {}
+  return Object.fromEntries((data || []).map(e => [e.id, e]))
+}
+
 export async function loadMyRallies(userId) {
   const [events, own, member] = await Promise.all([
     loadCalendarEvents(),
@@ -69,13 +98,17 @@ export async function loadMyRallies(userId) {
   ])
   if (own.error) throw own.error
 
-  const rallies = (own.data || []).map(p => toRally(p, events))
+  const clubEvents = await loadClubEventsFor([
+    ...(own.data || []),
+    ...((member.data || []).map(m => m.logistics_packs).filter(Boolean)),
+  ])
+  const rallies = (own.data || []).map(p => toRally(p, events, { clubEvents }))
   const ownIds = new Set(rallies.map(r => r.packId))
   if (!member.error) {
     for (const m of member.data || []) {
       const p = m.logistics_packs
       if (!p || ownIds.has(p.id)) continue
-      rallies.push(toRally(p, events, { shared: true, role: m.role }))
+      rallies.push(toRally(p, events, { shared: true, role: m.role, clubEvents }))
     }
   }
   rallies.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'))

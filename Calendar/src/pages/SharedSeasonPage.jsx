@@ -31,6 +31,7 @@ export default function SharedSeasonPage() {
     driver: r.driver || null,
     entryStatus: r.entry_status || null,
     carNumber: r.car_number || null,
+    club: r.club || null,
     infoUrl: r.rally_id ? `${RALLYGO_URL}/event/${r.rally_id}`
       : r.calendar_event_id ? `${RALLYGO_URL}/calendar/event/${r.calendar_event_id}` : null,
   })), [state.data])

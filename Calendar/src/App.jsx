@@ -9,6 +9,9 @@ import SharePage from './pages/SharePage'
 import SharedSeasonPage from './pages/SharedSeasonPage'
 import AccountPage from './pages/AccountPage'
 import PrivacyPage from './pages/PrivacyPage'
+import MyClubsPage from './pages/MyClubsPage'
+import ClubAdminPage from './pages/ClubAdminPage'
+import ClubCalendarPage from './pages/ClubCalendarPage'
 import { initNative } from './lib/native'
 
 function Private({ children }) {
@@ -33,6 +36,9 @@ export default function App() {
       <Route path="/delete-account" element={<Private><AccountPage /></Private>} />
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/s/:token" element={<SharedSeasonPage />} />
+      <Route path="/club" element={<Private><MyClubsPage /></Private>} />
+      <Route path="/club/:id" element={<Private><ClubAdminPage /></Private>} />
+      <Route path="/c/:token" element={<ClubCalendarPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
