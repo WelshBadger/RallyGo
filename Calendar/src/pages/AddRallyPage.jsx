@@ -78,10 +78,10 @@ export default function AddRallyPage() {
 
       <main className="max-w-xl mx-auto px-4 -mt-4">
         <Link to="/import" className="flex items-center gap-3 bg-carbon text-white rounded-2xl p-4 mb-4">
-          <span className="w-10 h-10 rounded-xl bg-orange text-carbon font-extrabold text-[10px] leading-tight text-center flex items-center justify-center flex-shrink-0">PDF<br/>IMG</span>
+          <span className="w-10 h-10 rounded-xl bg-orange text-carbon font-extrabold text-[10px] leading-tight text-center flex items-center justify-center flex-shrink-0">FIND</span>
           <span className="flex-1 min-w-0">
-            <span className="block font-bold leading-snug">Import a championship calendar</span>
-            <span className="block text-sm text-white/60">Upload the PDF or a screenshot and pick your rounds</span>
+            <span className="block font-bold leading-snug">Find a championship or rally</span>
+            <span className="block text-sm text-white/60">Search by name and year, or upload the calendar, then pick your rounds</span>
           </span>
           <Chevron />
         </Link>
