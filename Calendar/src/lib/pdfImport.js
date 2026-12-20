@@ -98,7 +98,7 @@ export function matchEvent(round, events) {
 const fmt = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
 // Text for the pack's Schedule notes in Rally Logistics.
-export function roundNotes(round, { championship, season }) {
+export function roundNotes(round, { championship, season, sources }) {
   const lines = []
   const champ = [championship, season && !championship?.includes(season) ? season : null].filter(Boolean).join(' ')
   if (champ || round.round) {
@@ -109,5 +109,32 @@ export function roundNotes(round, { championship, season }) {
   if (round.entries_close) lines.push(`Entries close ${fmt(round.entries_close)}`)
   if (round.organiser) lines.push(`Organiser: ${round.organiser}`)
   if (round.notes) lines.push(round.notes)
+  if (sources?.[0]?.url) lines.push(`Source: ${sources[0].url}`)
   return lines.length ? `From championship calendar\n${lines.join('\n')}` : null
+}
+
+// Search the web (via the search-championship-calendar edge function) for a
+// championship's or a single rally's calendar for one year. Same result shape
+// as extractCalendarFile, plus `sources` (pages the dates came from) and
+// `message` (anything the competitor should know, e.g. provisional dates).
+export async function searchCalendar(query, year) {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new Error('Please sign in again')
+  let res
+  try {
+    res = await fetch(`${SUPABASE_URL}/functions/v1/search-championship-calendar`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+        apikey: SUPABASE_KEY,
+      },
+      body: JSON.stringify({ query, year: Number(year), today: todayISO() }),
+    })
+  } catch {
+    throw new Error('Could not reach the server. Check your signal.')
+  }
+  const body = await res.json().catch(() => ({}))
+  if (!res.ok || body.error) throw new Error(body.error || `Search failed (${res.status})`)
+  return body
 }

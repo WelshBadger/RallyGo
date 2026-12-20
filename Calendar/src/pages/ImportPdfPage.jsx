@@ -3,14 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { addFromCalendar, addOwnRally, loadMyRallies } from '../lib/rallies'
-import { extractCalendarFile, isAccepted, matchEvent, roundNotes, MAX_PDF_MB } from '../lib/pdfImport'
+import { extractCalendarFile, isAccepted, matchEvent, roundNotes, searchCalendar, MAX_PDF_MB } from '../lib/pdfImport'
 import { formatRange, todayISO } from '../lib/dates'
 import { SURFACE_OPTIONS, surfaceDot, surfaceLabel } from '../lib/surface'
 import { cleanChampionship } from '../lib/filters'
 import { Chevron } from '../components/Icons'
 
-// Upload a championship calendar (PDF, photo or screenshot), review the rounds it found, then add
-// the ones you want. Nothing is saved until you press Add.
+// Find a championship's calendar, either by searching the web (championship or rally name + year)
+// or by uploading the PDF, photo or screenshot. Review the rounds found, then add the ones you
+// want. Nothing is saved until you press Add.
 export default function ImportPdfPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -19,7 +20,10 @@ export default function ImportPdfPage() {
   const [mine, setMine] = useState([])
   const [stage, setStage] = useState('pick') // pick | reading | review | saving
   const [fileName, setFileName] = useState('')
-  const [meta, setMeta] = useState({ championship: null, season: null })
+  const [mode, setMode] = useState('search') // search | file: how the current result was found
+  const [query, setQuery] = useState('')
+  const [year, setYear] = useState('')
+  const [meta, setMeta] = useState({ championship: null, season: null, sources: [], message: null })
   const [rows, setRows] = useState([])
   const [editing, setEditing] = useState(null)
   const [driver, setDriver] = useState('')
@@ -41,6 +45,7 @@ export default function ImportPdfPage() {
     if (!file) return
     if (!isAccepted(file)) { toast.error('Please choose a PDF or a photo'); return }
     setFileName(file.name)
+    setMode('file')
     setStage('reading')
     try {
       const result = await extractCalendarFile(file)
@@ -49,20 +54,48 @@ export default function ImportPdfPage() {
         setStage('pick')
         return
       }
-      const today = todayISO()
-      setMeta({ championship: result.championship, season: result.season })
-      setRows(result.events.map((round, i) => {
-        const match = matchEvent(round, events)
-        const have = onCalendar(round, match)
-        const past = round.date && (round.end_date || round.date) < today
-        return { id: i, round, match, have, past, selected: !have && !past }
-      }))
-      setStage('review')
+      showResult(result)
     } catch (err) {
       toast.error(err.message || 'Could not read that file')
       setStage('pick')
     }
   }
+
+  async function onSearch(e) {
+    e.preventDefault()
+    const q = query.trim()
+    if (q.length < 3) { toast.error('Type a championship or rally name'); return }
+    if (!/^\d{4}$/.test(year)) { toast.error('Enter the year, e.g. 2027'); return }
+    setMode('search')
+    setStage('reading')
+    try {
+      const result = await searchCalendar(q, year)
+      if (!result.events?.length) {
+        toast.error(result.message || `Couldn't find ${q} for ${year}. Try the full name, or upload the calendar.`, { duration: 7000 })
+        setStage('pick')
+        return
+      }
+      showResult(result)
+    } catch (err) {
+      toast.error(err.message || 'Search failed. Try again.')
+      setStage('pick')
+    }
+  }
+
+  function showResult(result) {
+    const today = todayISO()
+    setMeta({ championship: result.championship, season: result.season, sources: result.sources || [], message: result.message || null })
+    setRows(result.events.map((round, i) => {
+      const match = matchEvent(round, events)
+      const have = onCalendar(round, match)
+      const past = round.date && (round.end_date || round.date) < today
+      return { id: i, round, match, have, past, selected: !have && !past }
+    }))
+    setEditing(null)
+    setStage('review')
+  }
+
+  const years = useMemo(() => { const y = new Date().getFullYear(); return [y, y + 1] }, [])
 
   const update = (id, patch) => setRows(rs => rs.map(r => {
     if (r.id !== id) return r
@@ -119,44 +152,95 @@ export default function ImportPdfPage() {
         <Link to="/add" className="inline-flex items-center gap-1.5 text-sm font-bold bg-carbon/10 rounded-full pl-2 pr-3 py-1.5">
           <Chevron dir="left" /> Add a rally
         </Link>
-        <h1 className="display text-[clamp(2.4rem,12vw,3.8rem)] mt-4">Import a championship</h1>
+        <h1 className="display text-[clamp(2.4rem,12vw,3.8rem)] mt-4">Find a championship</h1>
       </header>
 
       <main className="max-w-xl mx-auto px-4 -mt-4">
         <input ref={fileRef} type="file" accept="application/pdf,.pdf,image/*,.heic,.heif" className="hidden" onChange={onFile} />
 
         {stage === 'pick' && (
-          <div className="bg-white border border-stone-200 rounded-2xl p-5 space-y-4">
-            <p className="text-sm text-stone-600">
-              Upload a championship's calendar as a PDF, or a photo or screenshot of it (a Facebook post is fine). We'll pull out each round with its dates, venue and entry deadlines, and you choose which ones go on your calendar.
-            </p>
-            <button onClick={() => fileRef.current?.click()} className="pill-btn w-full bg-carbon text-orange">
-              Choose a PDF or photo
-            </button>
-            <p className="text-xs text-stone-500">PDFs up to {MAX_PDF_MB} MB. Rounds that are already on the RallyGo calendar are linked to their full rally info.</p>
-          </div>
+          <>
+            <form onSubmit={onSearch} className="bg-white border border-stone-200 rounded-2xl p-5 space-y-4">
+              <div>
+                <h2 className="text-lg font-extrabold leading-tight">Search for it</h2>
+                <p className="text-sm text-stone-600 mt-1">
+                  Type a championship or a rally and the year. We'll look it up online and show you the dates to check before anything goes on your calendar.
+                </p>
+              </div>
+              <div>
+                <label className="label" htmlFor="q">Championship or rally</label>
+                <input id="q" className="field" value={query} onChange={e => setQuery(e.target.value)}
+                  placeholder="e.g. BTRDA Rally Championship" autoComplete="off" enterKeyHint="search" required />
+              </div>
+              <div>
+                <label className="label" htmlFor="y">Year</label>
+                <div className="flex gap-2">
+                  {years.map(y => (
+                    <button key={y} type="button" onClick={() => setYear(String(y))}
+                      className={`rounded-full px-4 py-2 text-sm font-bold border ${year === String(y) ? 'bg-carbon text-orange border-carbon' : 'bg-white border-stone-300'}`}>{y}</button>
+                  ))}
+                  <input id="y" className="field !w-auto flex-1 min-w-0" inputMode="numeric" maxLength={4} placeholder="Other"
+                    value={years.map(String).includes(year) ? '' : year} onChange={e => setYear(e.target.value.replace(/\D/g, '').slice(0, 4))} />
+                </div>
+              </div>
+              <button type="submit" className="pill-btn w-full bg-carbon text-orange">Search</button>
+            </form>
+
+            <div className="flex items-center gap-3 my-5 text-xs font-bold text-stone-400 uppercase tracking-wider">
+              <span className="flex-1 h-px bg-stone-300" />or<span className="flex-1 h-px bg-stone-300" />
+            </div>
+
+            <div className="bg-white border border-stone-200 rounded-2xl p-5 space-y-4">
+              <div>
+                <h2 className="text-lg font-extrabold leading-tight">Upload the calendar</h2>
+                <p className="text-sm text-stone-600 mt-1">
+                  A PDF, or a photo or screenshot of it (a Facebook post is fine). We'll pull out each round with its dates, venue and entry deadlines.
+                </p>
+              </div>
+              <button onClick={() => fileRef.current?.click()} className="pill-btn w-full bg-stone-200 text-carbon">
+                Choose a PDF or photo
+              </button>
+              <p className="text-xs text-stone-500">PDFs up to {MAX_PDF_MB} MB. Rounds that are already on the RallyGo calendar are linked to their full rally info.</p>
+            </div>
+          </>
         )}
 
         {stage === 'reading' && (
           <div className="bg-white border border-stone-200 rounded-2xl p-6 text-center space-y-3">
             <div className="mx-auto w-9 h-9 rounded-full border-4 border-orange border-t-transparent animate-spin" />
-            <p className="font-bold truncate">Reading {fileName || 'your calendar'}…</p>
-            <p className="text-sm text-stone-500">This usually takes 20 to 40 seconds.</p>
+            <p className="font-bold truncate">{mode === 'search' ? `Searching for ${query.trim()} ${year}…` : `Reading ${fileName || 'your calendar'}…`}</p>
+            <p className="text-sm text-stone-500">{mode === 'search' ? 'Checking the championship and club websites. This can take up to a minute.' : 'This usually takes 20 to 40 seconds.'}</p>
           </div>
         )}
 
         {(stage === 'review' || stage === 'saving') && (
           <>
             <div className="mb-4 pt-8">
-              <p className="label !mb-1 truncate">Found in {fileName}</p>
+              <p className="label !mb-1 truncate">{mode === 'search' ? 'Found online' : `Found in ${fileName}`}</p>
               <h2 className="text-xl font-extrabold leading-tight">
                 {[meta.championship, meta.season && !meta.championship?.includes(meta.season) ? meta.season : null].filter(Boolean).join(' ') || 'Championship calendar'}
               </h2>
               <div className="flex items-center justify-between mt-1 text-sm">
-                <span className="text-stone-500">{rows.length} {rows.length === 1 ? 'round' : 'rounds'}. Check the details, then add.</span>
+                <span className="text-stone-500">{rows.length} {rows.length === 1 ? (mode === 'search' ? 'event' : 'round') : (mode === 'search' ? 'events' : 'rounds')}. Check the details, then add.</span>
                 <button className="font-bold underline" onClick={() => setAll(!allOn)}>{allOn ? 'Select none' : 'Select all'}</button>
               </div>
             </div>
+
+            {mode === 'search' && (
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 mb-3 text-sm text-amber-900 space-y-1.5">
+                {meta.message && <p className="font-semibold">{meta.message}</p>}
+                <p>Found by AI from the web, so please check the dates against the official calendar before you add them. Tap Edit on any event to fix it.</p>
+                {meta.sources.length > 0 && (
+                  <ul className="space-y-0.5">
+                    {meta.sources.map(s => (
+                      <li key={s.url} className="truncate">
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" className="font-bold underline">{s.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
             <div className="bg-white border border-stone-200 rounded-xl p-3 mb-3">
               <label className="label" htmlFor="imp-driver">Driver (optional)</label>
@@ -174,8 +258,8 @@ export default function ImportPdfPage() {
               ))}
             </ul>
 
-            <button onClick={() => fileRef.current?.click()} disabled={stage === 'saving'}
-              className="mt-4 text-sm font-bold text-stone-500 underline">Try a different file</button>
+            <button onClick={() => (mode === 'search' ? setStage('pick') : fileRef.current?.click())} disabled={stage === 'saving'}
+              className="mt-4 text-sm font-bold text-stone-500 underline">{mode === 'search' ? 'Search again' : 'Try a different file'}</button>
           </>
         )}
       </main>
