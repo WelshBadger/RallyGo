@@ -52,6 +52,8 @@
 .sheet-up { animation: sheet-up .22s ease-out; }
 .sheet-fade { animation: sheet-fade .2s ease-out; }
 .hero-narrow { --col: 24rem; }
+.hero-wide { --col: 64rem; }
+html { scroll-behavior: smooth; }
 /* dvh with a vh fallback for older Android browsers (Samsung Internet before v21) */
 .sheet-panel { max-height: 88vh; max-height: 88dvh; }
 .no-scrollbar { scrollbar-width: none; }
