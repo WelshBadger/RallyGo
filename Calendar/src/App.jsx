@@ -12,7 +12,9 @@ import PrivacyPage from './pages/PrivacyPage'
 import MyClubsPage from './pages/MyClubsPage'
 import ClubAdminPage from './pages/ClubAdminPage'
 import ClubCalendarPage from './pages/ClubCalendarPage'
-import { initNative } from './lib/native'
+import HomePage from './pages/HomePage'
+import ClubsPage from './pages/ClubsPage'
+import { initNative, isNative } from './lib/native'
 
 function Private({ children }) {
   const { user, loading } = useAuth()
@@ -22,13 +24,25 @@ function Private({ children }) {
   return children
 }
 
+// "/" on the website: signed-in competitors land on their season; everyone else
+// sees the public page explaining how it works. The phone app has no public page.
+function Home() {
+  const { user, loading } = useAuth()
+  if (isNative) return <Private><SeasonPage /></Private>
+  if (loading) return <div className="min-h-dvh flex items-center justify-center text-carbon/50">Loading…</div>
+  return user ? <SeasonPage /> : <HomePage />
+}
+
 export default function App() {
   const navigate = useNavigate()
   useEffect(() => { initNative(navigate) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<Private><SeasonPage /></Private>} />
+      <Route path="/" element={<Home />} />
+      <Route path="/about" element={<HomePage />} />
+      <Route path="/clubs" element={<ClubsPage />} />
+      <Route path="/championships" element={<ClubsPage />} />
       <Route path="/add" element={<Private><AddRallyPage /></Private>} />
       <Route path="/import" element={<Private><ImportPdfPage /></Private>} />
       <Route path="/share" element={<Private><SharePage /></Private>} />
