@@ -43,7 +43,7 @@ export default function LoginPage() {
 
   return (
     <>
-    <PageHero title={mode === 'signup' ? 'Create account' : 'Sign in'} sub="Rally Logistics, by RallyHQ" />
+    <PageHero back={{ to: '/', label: 'All events' }} title={mode === 'signup' ? 'Create account' : 'Sign in'} sub="Rally Logistics, by RallyHQ" />
     <main className="flex justify-center px-4 py-6">
       <div className="w-full max-w-sm">
 

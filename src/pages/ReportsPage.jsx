@@ -56,6 +56,7 @@ export default function ReportsPage() {
   return (
     <>
     <PageHero
+      back={{ to: '/', label: 'Back' }}
       title="Reports"
       sub={`Across RallyHQ and Rally Logistics${data?.generated_at ? ` · updated ${new Date(data.generated_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}`}
     />

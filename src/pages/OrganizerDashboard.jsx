@@ -32,6 +32,7 @@ export default function OrganizerDashboard() {
   return (
     <>
     <PageHero
+      back={{ to: '/', label: 'Back' }}
       title="Organiser dashboard"
       sub={`Welcome back, ${profile?.full_name || user.email}`}
       action={{ to: '/organiser/create', label: 'New event' }}

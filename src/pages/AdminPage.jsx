@@ -40,7 +40,7 @@ export default function AdminPage() {
 
   return (
     <>
-    <PageHero title="Admin" sub="Manage all content on RallyHQ" />
+    <PageHero back={{ to: '/', label: 'Back' }} title="Admin" sub="Manage all content on RallyHQ" />
     <main className="max-w-5xl mx-auto px-4 py-6">
 
       {/* Tab bar */}

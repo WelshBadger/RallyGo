@@ -1,3 +1,4 @@
+import BackToRallyGo from '../components/BackToRallyGo'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { loadShared, shareLinks } from '../lib/share'
@@ -43,6 +44,7 @@ export default function SharedSeasonPage() {
   return (
     <div className="min-h-dvh pb-16">
       <header className="hero">
+        <BackToRallyGo className="mb-4" />
         <span className="display text-4xl">{owner ? `${owner}'s rallies` : 'Rally season'}</span>
         <p className="text-sm mt-2">Shared from My Rally Calendar. Read only.</p>
         {state.data && (
