@@ -1,4 +1,5 @@
-import BackToRallyGo from '../components/BackToRallyGo'
+import { BackLink } from '../components/Site'
+import { isNative } from '../lib/native'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -9,14 +10,15 @@ import { useAuth } from '../context/AuthContext'
 // profiles row (used for team member search) is filled in the same way.
 export default function LoginPage() {
   const { user, loading: authLoading } = useAuth()
-  const [mode, setMode] = useState('signin')
+  const location = useLocation()
+  const [mode, setMode] = useState(location.state?.mode === 'signup' ? 'signup' : 'signin')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [marketing, setMarketing] = useState(false)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
-  const returnTo = useLocation().state?.returnTo || '/'
+  const returnTo = location.state?.returnTo || '/'
 
   if (!authLoading && user) return <Navigate to={returnTo} replace />
 
@@ -46,7 +48,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-dvh">
       <header className="hero hero-narrow">
-        <BackToRallyGo />
+        {!isNative && <BackLink to="/">Back</BackLink>}
         <h1 className="display text-[clamp(2.8rem,15vw,5rem)] mt-6">My rallies</h1>
         <p className="font-semibold mt-2 max-w-[30ch]">Your whole season in one place. Sign in with your Rally Logistics account.</p>
       </header>
