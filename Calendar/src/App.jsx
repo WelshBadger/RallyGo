@@ -5,6 +5,8 @@ import SeasonPage from './pages/SeasonPage'
 import AddRallyPage from './pages/AddRallyPage'
 import ImportPdfPage from './pages/ImportPdfPage'
 import LoginPage from './pages/LoginPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
+import { supabase } from './lib/supabase'
 import SharePage from './pages/SharePage'
 import SharedSeasonPage from './pages/SharedSeasonPage'
 import AccountPage from './pages/AccountPage'
@@ -36,9 +38,17 @@ function Home() {
 export default function App() {
   const navigate = useNavigate()
   useEffect(() => { initNative(navigate) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  // A password reset link that lands on any page still opens the new-password screen
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'PASSWORD_RECOVERY') navigate('/reset-password', { replace: true })
+    })
+    return () => subscription.unsubscribe()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<HomePage />} />
       <Route path="/clubs" element={<ClubsPage />} />

@@ -1,7 +1,10 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { supabase } from './lib/supabase'
 import { useAuth } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import LoginPage from './pages/LoginPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import RallySelectPage from './pages/RallySelectPage'
 import PackPage from './pages/PackPage'
 import SharedPackPage from './pages/SharedPackPage'
@@ -18,11 +21,20 @@ function PrivateRoute({ children }) {
 }
 
 export default function App() {
+  const navigate = useNavigate()
+  // A password reset link that lands on any page still opens the new-password screen
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'PASSWORD_RECOVERY') navigate('/reset-password', { replace: true })
+    })
+    return () => subscription.unsubscribe()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       <Navbar />
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/shared/:shareCode" element={<SharedPackPage />} />
         <Route path="/join/:shareCode" element={<GuestJoinPage />} />
         <Route path="/" element={<RallySelectPage />} />

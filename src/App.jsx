@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { supabase } from './lib/supabase'
 import { useAuth } from './context/AuthContext'
 import { useState, useEffect } from 'react'
 import Navbar from './components/Navbar'
@@ -10,6 +11,7 @@ import CalendarEventPage from './pages/CalendarEventPage'
 import EventPage from './pages/EventPage'
 import SectionPage from './pages/SectionPage'
 import LoginPage from './pages/LoginPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 import RegisterPage from './pages/RegisterPage'
 import OrganizerDashboard from './pages/OrganizerDashboard'
 import CreateEventPage from './pages/CreateEventPage'
@@ -100,6 +102,14 @@ function SplashScreen({ onDone }) {
 
 export default function App() {
   const [showSplash, setShowSplash] = useState(() => !sessionStorage.getItem('splashSeen'))
+  const navigate = useNavigate()
+  // A password reset link that lands on any page still opens the new-password screen
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
+      if (event === 'PASSWORD_RECOVERY') navigate('/reset-password', { replace: true })
+    })
+    return () => subscription.unsubscribe()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleSplashDone() {
     sessionStorage.setItem('splashSeen', '1')
@@ -116,6 +126,7 @@ export default function App() {
         <Route path="/calendar" element={<CalendarPage />} />
         <Route path="/calendar/event/:id" element={<CalendarEventPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/event/:rallyId" element={<RallyCodeGate><EventPage /></RallyCodeGate>} />
         <Route path="/event/:rallyId/:section" element={<RallyCodeGate><SectionPage /></RallyCodeGate>} />
