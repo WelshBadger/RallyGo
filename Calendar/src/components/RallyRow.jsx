@@ -7,11 +7,14 @@ export default function RallyRow({ rally, past = false, onEdit }) {
   const countdown = !past && rally.date ? countdownLabel(rally.date, rally.end_date) : null
   return (
     <div className={`bg-white rounded-2xl border border-stone-200 p-4 ${rally.cancelled ? 'opacity-50' : ''}`}>
-      <div className="flex items-start gap-3">
-        <span className={`mt-1.5 w-2.5 h-2.5 rounded-full flex-shrink-0 ${surfaceDot(rally.surface)}`} />
-        <div className="flex-1 min-w-0">
+      {/* The surface dot sits beside the name, not in its own column, so narrow phones keep the full card width */}
+      <div>
+        <div>
           <div className="flex items-start justify-between gap-2">
-            <h3 className={`font-bold text-[16px] leading-snug ${rally.cancelled ? 'line-through' : ''}`}>{rally.name}</h3>
+            <h3 className={`font-bold text-[16px] leading-snug min-w-0 break-words ${rally.cancelled ? 'line-through' : ''}`}>
+              <span className={`inline-block align-middle mr-2 -mt-0.5 w-2.5 h-2.5 rounded-full ${surfaceDot(rally.surface)}`} />
+              {rally.name}
+            </h3>
             {rally.cancelled
               ? <span className="text-[11px] font-bold text-red-600 bg-red-50 rounded-full px-2 py-0.5 flex-shrink-0">Cancelled</span>
               : countdown && <span className="text-[11px] font-bold text-orange-dark bg-orange/15 rounded-full px-2 py-0.5 flex-shrink-0">{countdown}</span>}

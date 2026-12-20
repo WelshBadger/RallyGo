@@ -52,7 +52,7 @@ export default function SeasonPage() {
   return (
     <div className="min-h-dvh pb-28">
       <header className="hero">
-        <div className="flex items-center justify-between mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-5">
           <span className="display text-2xl">My rallies</span>
           <div className="flex gap-2">
             <Link to="/share" className="text-sm font-bold bg-carbon text-orange rounded-full px-3 py-1.5">Share</Link>
@@ -62,7 +62,7 @@ export default function SeasonPage() {
         {loading ? <div className="h-40 rounded-2xl bg-carbon/10 animate-pulse" /> : <NextRallyCard rally={next} onEdit={setEditing} />}
       </header>
 
-      <main className="max-w-xl mx-auto px-4 -mt-4">
+      <main className="max-w-xl mx-auto px-4 mt-2">
         {offline && (
           <p className="text-sm bg-amber-50 border border-amber-200 text-amber-800 rounded-xl px-3 py-2 mb-4">
             You're offline. Showing your rallies from the last time you had signal.
@@ -87,7 +87,7 @@ export default function SeasonPage() {
               <div className="flex bg-stone-200 rounded-full p-1 text-sm font-bold mb-3">
                 {Object.entries(WHEN).map(([k, label]) => (
                   <button key={k} onClick={() => setWhen(k)}
-                    className={`flex-1 px-3 py-2 rounded-full ${when === k ? 'bg-white shadow-sm' : 'text-stone-500'}`}>
+                    className={`flex-1 px-2 py-2 rounded-full whitespace-nowrap ${when === k ? 'bg-white shadow-sm' : 'text-stone-500'}`}>
                     {label} <span className="opacity-50 font-semibold">{inWhen(rallies, k).length}</span>
                   </button>
                 ))}
