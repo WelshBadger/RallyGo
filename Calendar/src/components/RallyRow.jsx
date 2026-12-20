@@ -29,7 +29,8 @@ export default function RallyRow({ rally, past = false, onEdit }) {
             {rally.surface && <Tag>{surfaceLabel(rally.surface)}</Tag>}
             {rally.driver && <Tag>Driver: {rally.driver}</Tag>}
             {rally.carNumber && <Tag>Car {rally.carNumber}</Tag>}
-            {rally.isCustom && <Tag>Added by you</Tag>}
+            {rally.club && <Tag tone="blue">From {rally.club}</Tag>}
+            {rally.isCustom && !rally.clubEventId && <Tag>Added by you</Tag>}
             {rally.shared && <Tag>Shared with you{rally.role ? ` · ${rally.role}` : ''}</Tag>}
             {rally.championships.map(c => <Tag key={c}>{c}</Tag>)}
           </div>
@@ -48,6 +49,7 @@ export default function RallyRow({ rally, past = false, onEdit }) {
 const TONES = {
   green: 'text-green-800 bg-green-100',
   amber: 'text-amber-800 bg-amber-100',
+  blue: 'text-sky-800 bg-sky-100',
 }
 function Tag({ children, tone }) {
   return <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 ${TONES[tone] || 'text-stone-600 bg-stone-100'}`}>{children}</span>

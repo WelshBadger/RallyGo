@@ -57,6 +57,7 @@ export default function SeasonPage() {
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-5">
           <span className="display text-2xl">My rallies</span>
           <div className="flex gap-2">
+            <Link to="/club" className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Clubs</Link>
             <Link to="/share" className="text-sm font-bold bg-carbon text-orange rounded-full px-3 py-1.5">Share</Link>
             <Link to="/account" className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Account</Link>
           </div>
