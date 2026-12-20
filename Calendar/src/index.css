@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --carbon: #2b2b2b; --orange: #ff9641; --cut: 36px; }
+:root { --carbon: #2b2b2b; --orange: #ff9641; --cut: 36px; --col: 36rem; color-scheme: only light; }
 
 @layer base {
   html, body { background: #f5f5f4; color: var(--carbon); -webkit-font-smoothing: antialiased; }
@@ -27,6 +27,9 @@
   background: var(--orange);
   color: var(--carbon);
   padding: calc(16px + env(safe-area-inset-top)) 20px calc(26px + var(--cut));
+  /* Line the hero up with the content column below it on tablets and desktops */
+  padding-left: max(20px, calc((100% - var(--col)) / 2 + 16px), env(safe-area-inset-left));
+  padding-right: max(20px, calc((100% - var(--col)) / 2 + 16px), env(safe-area-inset-right));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
 }
 
@@ -48,5 +51,8 @@
 @keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
 .sheet-up { animation: sheet-up .22s ease-out; }
 .sheet-fade { animation: sheet-fade .2s ease-out; }
+.hero-narrow { --col: 24rem; }
+/* dvh with a vh fallback for older Android browsers (Samsung Internet before v21) */
+.sheet-panel { max-height: 88vh; max-height: 88dvh; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

@@ -29,13 +29,13 @@ export default function NextRallyCard({ rally, onEdit }) {
       {rally.carNumber && <p className="font-semibold mt-1">Car {rally.carNumber}</p>}
       <div className="flex flex-wrap gap-2 mt-4">
         {rally.packUrl && (
-          <a href={rally.packUrl} className="pill-btn bg-carbon text-orange">Open pack <ArrowUpRight /></a>
+          <a href={rally.packUrl} className="pill-btn !px-3.5 bg-carbon text-orange">Open pack <ArrowUpRight /></a>
         )}
         {rally.infoUrl && (
-          <a href={rally.infoUrl} className="pill-btn bg-carbon/10 text-carbon">Rally info <ArrowUpRight /></a>
+          <a href={rally.infoUrl} className="pill-btn !px-3.5 bg-carbon/10 text-carbon">Rally info <ArrowUpRight /></a>
         )}
         {onEdit && (!rally.shared || ['admin', 'editor'].includes(rally.role)) && (
-          <button type="button" onClick={() => onEdit(rally)} className="pill-btn bg-carbon/10 text-carbon">Edit</button>
+          <button type="button" onClick={() => onEdit(rally)} className="pill-btn !px-3.5 bg-carbon/10 text-carbon">Edit</button>
         )}
       </div>
     </div>

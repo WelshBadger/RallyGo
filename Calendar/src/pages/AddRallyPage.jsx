@@ -115,7 +115,7 @@ export default function AddRallyPage() {
                         <p className="text-sm text-stone-500">{formatRange(ev.date, ev.end_date)}{ev.location && ` · ${ev.location}`}</p>
                       </div>
                       {have
-                        ? <span className="text-xs font-bold text-stone-400 flex-shrink-0">On your calendar</span>
+                        ? <span className="text-xs font-bold text-stone-400 flex-shrink-0 max-w-[4.5rem] text-right leading-tight">On your calendar</span>
                         : <button disabled={!!busy} onClick={() => pick(ev)}
                             className="pill-btn !py-2 !px-4 !text-sm bg-carbon text-orange flex-shrink-0 disabled:opacity-50">
                             {busy === ev.id ? '…' : 'Add'}

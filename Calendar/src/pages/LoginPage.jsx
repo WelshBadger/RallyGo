@@ -44,7 +44,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-dvh">
-      <header className="hero">
+      <header className="hero hero-narrow">
         <h1 className="display text-[clamp(2.8rem,15vw,5rem)] mt-6">My rallies</h1>
         <p className="font-semibold mt-2 max-w-[30ch]">Your whole season in one place. Sign in with your Rally Logistics account.</p>
       </header>

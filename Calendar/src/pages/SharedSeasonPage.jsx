@@ -52,7 +52,7 @@ export default function SharedSeasonPage() {
           </div>
         )}
       </header>
-      <main className="max-w-xl mx-auto px-4 -mt-4">
+      <main className="max-w-xl mx-auto px-4 mt-2">
         {state.loading && <div className="space-y-3">{[0, 1, 2].map(i => <div key={i} className="h-24 bg-white rounded-2xl animate-pulse" />)}</div>}
         {state.error && <p className="text-sm text-stone-500 py-4">Could not load this calendar. Check your signal and try again.</p>}
         {!state.loading && !state.error && !state.data && (

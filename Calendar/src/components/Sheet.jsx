@@ -15,7 +15,7 @@ export default function Sheet({ open, onClose, title, children, footer, closeLab
   return (
     <div className="fixed inset-0 z-40 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/40 sheet-fade" />
-      <div className="relative w-full max-w-xl bg-white rounded-t-3xl max-h-[88dvh] flex flex-col sheet-up">
+      <div className="relative w-full max-w-xl bg-white rounded-t-3xl sheet-panel flex flex-col sheet-up">
         <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-stone-100">
           <h2 className="text-lg font-extrabold">{title}</h2>
           <button type="button" onClick={onClose} className="text-sm font-bold bg-stone-100 rounded-full px-3 py-1.5">{closeLabel}</button>
