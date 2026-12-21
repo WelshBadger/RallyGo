@@ -1,4 +1,3 @@
-import BackToRallyGo from '../components/BackToRallyGo'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
@@ -7,6 +6,9 @@ import NextRallyCard from '../components/NextRallyCard'
 import RallyRow from '../components/RallyRow'
 import MonthGrid from '../components/MonthGrid'
 import { Plus } from '../components/Icons'
+import { BackLink } from '../components/Site'
+import { RALLYGO_CHOICES, cameFromRallyGo } from '../lib/cameFrom'
+import { isNative } from '../lib/native'
 import FilterBar from '../components/FilterBar'
 import EditRallySheet from '../components/EditRallySheet'
 import { WHEN, activeCount, applyFilters, inWhen, loadFilters, loadWhen, saveFilters, saveWhen } from '../lib/filters'
@@ -53,7 +55,12 @@ export default function SeasonPage() {
   return (
     <div className="min-h-dvh pb-28">
       <header className="hero">
-        <BackToRallyGo className="mb-4" />
+        {/* The phone app opens on this screen and has no home page above it */}
+        {!isNative && (
+          <div className="mb-4">
+            {cameFromRallyGo ? <BackLink href={RALLYGO_CHOICES}>RallyGo</BackLink> : <BackLink to="/about">Home</BackLink>}
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-5">
           <span className="display text-2xl">My rallies</span>
           <div className="flex gap-2">

@@ -1,4 +1,3 @@
-import BackToRallyGo from '../components/BackToRallyGo'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { loadShared, shareLinks } from '../lib/share'
@@ -6,6 +5,7 @@ import { splitSeason } from '../lib/rallies'
 import { RALLYGO_URL } from '../lib/config'
 import RallyRow from '../components/RallyRow'
 import FilterBar from '../components/FilterBar'
+import { BackLink } from '../components/Site'
 import { EMPTY_FILTERS, activeCount, applyFilters, mergeChampionships } from '../lib/filters'
 
 // Public, read-only view of someone's season from their share link.
@@ -45,7 +45,7 @@ export default function SharedSeasonPage() {
   return (
     <div className="min-h-dvh pb-16">
       <header className="hero">
-        <BackToRallyGo className="mb-4" />
+        <div className="mb-4"><BackLink to="/">Back</BackLink></div>
         <span className="display text-4xl">{owner ? `${owner}'s rallies` : 'Rally season'}</span>
         <p className="text-sm mt-2">Shared from My Rally Calendar. Read only.</p>
         {state.data && (

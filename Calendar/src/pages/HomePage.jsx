@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom'
-import { ArrowUpRight } from '../components/Icons'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowUpRight, Chevron } from '../components/Icons'
 import { BackLink, Feature, SiteFooter, SiteNav, Step } from '../components/Site'
-import { RALLYGO_URL } from '../lib/config'
+import { useAuth } from '../context/AuthContext'
+import { RALLYGO_CHOICES, cameFromRallyGo } from '../lib/cameFrom'
+import { isNative } from '../lib/native'
 
 // Public website: what My Rally Calendar is and how it works. Shown at "/" to
 // visitors who aren't signed in on the web (signed-in people go straight to
@@ -10,7 +12,7 @@ export default function HomePage() {
   return (
     <div className="min-h-dvh">
       <header className="hero hero-wide">
-        <SiteNav back={<BackLink href={RALLYGO_URL}>RallyGo</BackLink>} />
+        <SiteNav back={<HomeBack />} />
         <div className="grid md:grid-cols-[1.15fr_1fr] gap-8 md:gap-12 items-center mt-8 md:mt-12 pb-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-widest opacity-70">My Rally Calendar</p>
@@ -92,6 +94,22 @@ export default function HomePage() {
       </main>
       <SiteFooter />
     </div>
+  )
+}
+
+// Signed in, back is the season. Signed out, this is the front page, so back is
+// whatever page they were on before; opened fresh, there is nothing to go back to.
+function HomeBack() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  if (user || isNative) return <BackLink to="/">My rallies</BackLink>
+  if (cameFromRallyGo) return <BackLink href={RALLYGO_CHOICES}>RallyGo</BackLink>
+  // React Router numbers its history entries; 0 is the page the visit started on
+  if (!(window.history.state?.idx > 0) && !document.referrer) return null
+  return (
+    <button type="button" onClick={() => navigate(-1)} className="inline-flex items-center gap-1 text-sm font-bold">
+      <Chevron dir="left" /> Back
+    </button>
   )
 }
 
