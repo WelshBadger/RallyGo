@@ -13,7 +13,9 @@ export const isNative = Capacitor.isNativePlatform()
 
 // Links we hand to other people (share page, calendar feed) must point at the
 // public website, not at the app's private capacitor://localhost origin.
-export const PUBLIC_URL = 'https://calendar.rallygo.co.uk'
+export const PUBLIC_URL = 'https://myrallycalendar.co.uk'
+// Older addresses that still serve the same site, so links already shared keep opening in the app
+const APP_HOSTS = ['myrallycalendar.co.uk', 'www.myrallycalendar.co.uk', 'rallycalendar.app', 'calendar.rallygo.co.uk']
 export const publicOrigin = () => (isNative ? PUBLIC_URL : window.location.origin)
 
 export async function openExternal(url) {
@@ -54,11 +56,11 @@ export function initNative(navigate) {
     else App.exitApp()
   })
 
-  // https://calendar.rallygo.co.uk/... links opened on the phone (universal / app links)
+  // https://myrallycalendar.co.uk/... links opened on the phone (universal / app links)
   App.addListener('appUrlOpen', ({ url }) => {
     try {
       const u = new URL(url)
-      if (u.host === new URL(PUBLIC_URL).host) navigate(u.pathname + u.search)
+      if (APP_HOSTS.includes(u.host)) navigate(u.pathname + u.search)
     } catch {}
   })
 }
