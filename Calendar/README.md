@@ -17,7 +17,7 @@ A competitor's own rally calendar. It opens straight onto their season, with the
 
 After that, every push to `main` that touches `Calendar/` deploys automatically.
 
-Status (6 Dec 2026): steps 1 and 2 are done. The Vercel project is `rallygo-calendar` (team carls-projects). The CNAME target Vercel gave for step 3 is `e5cbec45e24bcd66.vercel-dns-017.com`. The `rally-logistics` project now has an Ignored Build Step (`git diff --quiet HEAD^ HEAD -- .`), so it only builds when `RallyLogistics/` changes.
+Status (21 Dec 2026): the main address is **myrallycalendar.co.uk** (IONOS: A `@` → 216.198.79.1, CNAME `www` → `e5cbec45e24bcd66.vercel-dns-017.com`). **rallycalendar.app** and both `www` versions redirect to it. calendar.rallygo.co.uk is still on the project but has no IONOS CNAME yet. Steps 1 and 2 were done 6 Dec. The Vercel project is `rallygo-calendar` (team carls-projects). The CNAME target Vercel gave for step 3 is `e5cbec45e24bcd66.vercel-dns-017.com`. The `rally-logistics` project now has an Ignored Build Step (`git diff --quiet HEAD^ HEAD -- .`), so it only builds when `RallyLogistics/` changes.
 
 ## Share link and calendar subscription
 - `/share` (signed in): a share link `/s/<token>` (read-only season page) plus Add to Apple Calendar (`webcal://…/api/ics?t=<token>`) and Add to Google Calendar.
@@ -54,6 +54,6 @@ The same web app is wrapped as a native app with [Capacitor](https://capacitorjs
   (Actions → "Calendar phone app" → Run workflow), so no Xcode or Android Studio
   is needed. Pull requests get a test build of both apps.
 - Links out to Rally Logistics and RallyGo open in an in-app browser sheet;
-  share links always use https://calendar.rallygo.co.uk.
+  share links always use https://myrallycalendar.co.uk.
 - Account deletion (`/account`, `/delete-account`) calls the Supabase edge
   function in `supabase/functions/delete-account`. Privacy policy: `/privacy`.

@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from '../lib/config'
 
 // Privacy policy for the website and the App Store / Google Play app.
 // Public page (no sign-in) so the stores can link to it:
-// https://calendar.rallygo.co.uk/privacy
+// https://myrallycalendar.co.uk/privacy
 const UPDATED = '9 December 2026'
 
 export default function PrivacyPage() {
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           <p>Only you, team members you add to a pack, and anyone you give your share link to. Share links show rally names, dates and places only. You can reset a share link at any time to stop it working.</p>
 
           <h2>Keeping and deleting your data</h2>
-          <p>We keep your data while you have an account. You can delete your account and all its data at any time from Account → Delete account in the app, or at <a className="underline font-semibold" href="/delete-account">calendar.rallygo.co.uk/delete-account</a>. Deletion is immediate and permanent.</p>
+          <p>We keep your data while you have an account. You can delete your account and all its data at any time from Account → Delete account in the app, or at <a className="underline font-semibold" href="/delete-account">myrallycalendar.co.uk/delete-account</a>. Deletion is immediate and permanent.</p>
 
           <h2>Your rights</h2>
           <p>Under UK GDPR you can ask for a copy of your data, ask us to correct or delete it, or object to how we use it. Contact {contact}. You can also complain to the Information Commissioner's Office (ico.org.uk).</p>
