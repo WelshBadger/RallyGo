@@ -1,16 +1,18 @@
 import { Link } from 'react-router-dom'
 import { Chevron } from './Icons'
+import { useAuth } from '../context/AuthContext'
 import { LOGISTICS_URL, RALLYGO_URL } from '../lib/config'
 
 // Shared bits of the public website (home page and clubs page): the bar at the
 // top with a back button and the sign-in links, and the footer.
 export function SiteNav({ back }) {
+  const { user } = useAuth()
   return (
     <nav className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       {back}
       <div className="flex gap-2 ml-auto">
         <Link to="/clubs" className="text-sm font-bold bg-carbon/10 rounded-full px-3 py-1.5">Clubs & championships</Link>
-        <Link to="/login" className="text-sm font-bold bg-carbon text-orange rounded-full px-3 py-1.5">Sign in</Link>
+        {!user && <Link to="/login" className="text-sm font-bold bg-carbon text-orange rounded-full px-3 py-1.5">Sign in</Link>}
       </div>
     </nav>
   )
